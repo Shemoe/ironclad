@@ -1,0 +1,167 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ─────────────────────────────────────────────────────────────
+    // HELPER FUNCTIONS
+    // ─────────────────────────────────────────────────────────────
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    function onlyAllowedProfileFields() {
+      let allowed = [
+        'role', 'name', 'email', 'planType', 'bodyType', 'weight',
+        'injuries', 'healthProblems', 'lastTraining', 'badExperience',
+        'goals', 'createdAt', 'onboardingComplete',
+        'fcmToken', 'notifEnabled', 'tokenUpdatedAt'
+      ].toSet();
+      return request.resource.data.keys().toSet().hasOnly(allowed);
+    }
+
+
+    // ─────────────────────────────────────────────────────────────
+    // /users/{uid}  — client & admin profiles
+    // ─────────────────────────────────────────────────────────────
+    match /users/{uid} {
+
+      allow read: if isOwner(uid) || isAdmin();
+
+      allow create: if isOwner(uid)
+                    && onlyAllowedProfileFields()
+                    && request.resource.data.role == 'client';
+
+      allow update: if (isOwner(uid)
+                        && onlyAllowedProfileFields()
+                        && request.resource.data.role == resource.data.role)
+                    || isAdmin();
+
+      allow delete: if isAdmin();
+
+
+      // ── /users/{uid}/workoutHistory/{entry} ──────────────────
+      match /workoutHistory/{entry} {
+
+        allow read: if isOwner(uid) || isAdmin();
+
+        // Two write types allowed for owner OR admin writing their own history:
+        // 1. Day-tracking (status buttons) — has status field
+        // 2. Manual log entry (+ Log Entry form) — has exercise field
+        allow create: if (isOwner(uid) || isAdmin()) && (
+          ('status' in request.resource.data
+            && request.resource.data.status in ['completed', 'missed', 'in-progress'])
+          ||
+          ('exercise' in request.resource.data
+            && request.resource.data.exercise is string
+            && request.resource.data.exercise.size() > 0)
+        );
+
+        allow update: if isOwner(uid) || isAdmin();
+        allow delete: if isAdmin();
+      }
+
+
+      // ── /users/{uid}/feedback/{entry} ───────────────────────
+      match /feedback/{entry} {
+
+        allow read: if isOwner(uid) || isAdmin();
+
+        allow create: if isOwner(uid)
+                      && request.resource.data.keys().hasOnly([
+                           'sessionDate', 'rating', 'comment', 'submittedAt'
+                         ])
+                      && request.resource.data.rating is int
+                      && request.resource.data.rating >= 1
+                      && request.resource.data.rating <= 5;
+
+        allow update, delete: if isAdmin();
+      }
+    }
+
+
+    // ─────────────────────────────────────────────────────────────
+    // COLLECTION GROUP — workoutHistory
+    // Allows admin to query across ALL users' workoutHistory
+    // subcollections (needed for the live dashboard stats)
+    // ─────────────────────────────────────────────────────────────
+    match /{path=**}/workoutHistory/{entry} {
+      allow read: if isAdmin();
+    }
+
+
+    // ─────────────────────────────────────────────────────────────
+    // /reviews/{reviewId}  — client review submissions
+    // ─────────────────────────────────────────────────────────────
+    match /reviews/{reviewId} {
+
+      // Public read — anyone can read all reviews.
+      // The code filters by status == 'approved' in the query.
+      // Firestore cannot filter on resource.data in collection queries
+      // for unauthenticated users, so we open read here and rely on
+      // the query-level filter in loadApprovedReviews().
+      allow read: if true;
+
+      // Any signed-in client can write their own review.
+      // Approval happens exclusively via Firebase console (Admin SDK bypasses rules).
+      allow create, update, delete: if isSignedIn() && request.auth.uid == request.resource.data.uid;
+    }
+
+
+    // ─────────────────────────────────────────────────────────────
+    // /payments/{uid}  — Lynk payment status per client
+    // ─────────────────────────────────────────────────────────────
+    match /payments/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
+
+    // ─────────────────────────────────────────────────────────────
+    // /workoutPlans/{planId}  — global program templates
+    // ─────────────────────────────────────────────────────────────
+    match /workoutPlans/{planId} {
+      allow read:             if isSignedIn();
+      allow create, update,
+            delete:           if isAdmin();
+    }
+
+
+    // ─────────────────────────────────────────────────────────────
+    // /notificationQueue/{docId}  — push notification requests
+    // ─────────────────────────────────────────────────────────────
+    match /notificationQueue/{docId} {
+
+      allow create: if isAdmin()
+                    && request.resource.data.keys().hasOnly([
+                         'targetUid', 'senderUid', 'title', 'body',
+                         'sentAt', 'status'
+                       ])
+                    && request.resource.data.status == 'pending'
+                    && request.resource.data.title  is string
+                    && request.resource.data.body   is string;
+
+      allow read:           if isAdmin();
+      allow update, delete: if isAdmin();
+    }
+
+
+    // ─────────────────────────────────────────────────────────────
+    // DENY EVERYTHING ELSE
+    // ─────────────────────────────────────────────────────────────
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+  }
+}

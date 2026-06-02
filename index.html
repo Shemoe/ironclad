@@ -1,0 +1,2547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>IronClad Fitness | Nicholas Williams</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@100..900&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --gold: #D4AF37;
+  --black: #0a0a0a;
+  --red: #9e1109;
+  --yellow: #fcf044;
+  --cobalt: #0047AB;
+  --steel-grey: #71797E;
+  --bronze: #CD7F32;
+  --stone: #ADA587;
+  --purple: #A82C9F;
+  --brown: #A86A27;
+  --radius: 10px;
+  --transition: 0.3s ease-out;
+  --max-width: 1200px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; scroll-snap-type: y mandatory; overflow-y: scroll; }
+
+body {
+  background: var(--black);
+  color: var(--gold);
+  font-family: "Roboto Slab", serif;
+  font-optical-sizing: auto;
+  font-weight: 300;
+  line-height: 1.5;
+  cursor: default;
+}
+
+a { color: inherit; }
+button, input, textarea, select { font: inherit; }
+
+section { min-height: 100dvh; scroll-snap-align: start; padding-top: 70px; }
+
+/* ── Header ── */
+header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 1.5rem; position: fixed; top: 0; left: 0;
+  height: 70px; width: 100%; z-index: 1000; background: var(--black);
+}
+header.scrolled { border-bottom: 1px solid var(--gold); box-shadow: 0 2px 20px rgba(0,0,0,0.5); }
+header .brand { font-size: 1.15rem; letter-spacing: 2px; white-space: nowrap; }
+nav ul { list-style: none; display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+nav a { color: var(--gold); text-decoration: none; font-size: 0.82rem; letter-spacing: 2px; text-transform: uppercase; }
+nav a:hover { color: var(--red); }
+.header-actions { display: flex; gap: 0.75rem; align-items: center; }
+.small-btn {
+  display: inline-block; padding: 0.65rem 1rem; background: var(--gold);
+  color: var(--black); text-decoration: none; letter-spacing: 2px; text-transform: uppercase;
+  font-weight: 700; border-radius: var(--radius); transition: var(--transition);
+  white-space: nowrap; font-size: 0.75rem;
+}
+.small-btn:hover { background: var(--yellow); }
+
+/* ── Dot nav ── */
+#dot-nav {
+  position: fixed; left: 0.8rem; top: 50%; transform: translateY(-50%);
+  display: flex; flex-direction: column; gap: 0.8rem; z-index: 999;
+}
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--yellow); opacity: 0.45; transition: var(--transition); }
+.dot:hover { opacity: 1; background: var(--red); cursor: pointer; }
+.dot.active { opacity: 1; background: var(--gold); transform: scale(1.45); }
+
+/* ── Section themes ── */
+#home { background: var(--steel-grey); }
+
+/* Image-backed sections */
+#programs, #splits, #dashboard,
+#meal-plans, #pricing,
+#reviews {
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  color: var(--yellow);
+  position: relative;
+}
+#programs  { background-image: url('image1.jpg'); }
+#splits    { background-image: url('image1.jpg'); }
+#dashboard { background-image: url('image1.jpg'); }
+#meal-plans { background-image: url('image8.jpg'); }
+#pricing    { background-image: url('image8.jpg'); }
+#reviews    { background-image: url('image3.jpg'); }
+#feedback   { background-image: url('image3.jpg'); }
+
+/* Dark overlay on image sections */
+#programs::before, #splits::before, #dashboard::before,
+#meal-plans::before, #pricing::before,
+#reviews::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.62);
+  z-index: 0;
+  pointer-events: none;
+}
+#programs .section-inner,  #splits .section-inner,
+#dashboard .section-inner, #meal-plans .section-inner,
+#pricing .section-inner,   #reviews .section-inner { position: relative; z-index: 1; }
+
+/* ── Shared layout ── */
+.section-inner {
+  max-width: var(--max-width); margin: 0 auto; padding: 2rem 1.5rem;
+  min-height: calc(100dvh - 70px); display: flex; align-items: center;
+}
+.hero-content { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; width: 100%; }
+.hero-content h1 { font-size: clamp(3rem, 8vw, 7rem); letter-spacing: 6px; color: var(--gold); line-height: 0.95; }
+.hero-content p { font-size: 1.05rem; letter-spacing: 4px; margin: 1rem 0 2rem; color: var(--stone); text-transform: uppercase; }
+
+.hero-btn, .action-btn, button[type=submit] {
+  display: inline-block; padding: 1rem 2rem; background: var(--gold);
+  color: var(--black); text-decoration: none; letter-spacing: 2px;
+  text-transform: uppercase; font-weight: 700; border-radius: var(--radius);
+  transition: var(--transition); border: none; cursor: pointer;
+}
+.hero-btn:hover, .action-btn:hover, button[type=submit]:hover { background: var(--yellow); }
+
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.25rem; width: 100%; }
+
+/* ── Base card ── */
+.card {
+  background: rgba(0,0,0,0.88);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 14px;
+  padding: 1.4rem;
+  text-align: center;
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+  overflow: hidden;
+  position: relative;
+  background-size: cover;
+  background-position: center;
+}
+
+/* Dark overlay so text stays readable over background images */
+.card .card-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.68);
+  border-radius: 14px;
+  z-index: 0;
+}
+/* Push all direct card children above the overlay */
+.card > *:not(.card-overlay) {
+  position: relative;
+  z-index: 1;
+}
+.card:hover { transform: translateY(-6px); box-shadow: 0 14px 30px rgba(0,0,0,0.3); }
+.card h3 { margin-bottom: 0.75rem; letter-spacing: 1px; }
+.card p, .card li { font-size: 0.95rem; }
+.card a { display: inline-block; margin-top: 1rem; text-decoration: none; letter-spacing: 2px; text-transform: uppercase; font-size: 0.8rem; }
+.card ul { list-style: disc; text-align: left; padding-left: 1.25rem; margin-top: 0.75rem; }
+
+/* ── Badge / label pill ── */
+.badge {
+  display: inline-block; margin-bottom: 0.75rem; padding: 0.28rem 0.65rem;
+  border-radius: 999px; font-size: 0.7rem; text-transform: uppercase;
+  letter-spacing: 1.5px; font-weight: 700;
+}
+
+/* ── Accent bar on top of cards ── */
+.card::before {
+  content: ""; position: absolute; top: 0; left: 0; height: 4px; width: 100%;
+}
+
+/* ══ PROGRAMS — dark cards, gold accent bar, yellow badge ══ */
+.program-card { color: #f0f0f0; }
+.program-card::before { background: linear-gradient(90deg, var(--gold), var(--yellow)); }
+.program-card:hover { border-color: var(--gold); }
+.program-card .badge { background: rgba(252,240,68,0.15); color: var(--yellow); }
+.program-card a { color: var(--yellow); }
+.program-card a:hover { text-decoration: underline; }
+
+/* ══ DASHBOARD — dark cards, orange accent bar, stat numbers ══ */
+.dashboard-card { color: #f5f5f5; }
+.dashboard-card::before { background: linear-gradient(90deg, var(--gold), var(--yellow)); }
+.dashboard-card::after {
+  content: ""; position: absolute; bottom: 0; left: 0; height: 3px; width: 100%;
+  background: linear-gradient(90deg, var(--bronze), #e8a040);
+}
+.dashboard-card:hover { border-color: var(--gold); }
+.dashboard-card .badge { background: rgba(255,255,255,0.08); color: #e0c070; }
+.dashboard-stat { font-size: 2.4rem; font-weight: 900; margin: 0.4rem 0 0.9rem; color: var(--yellow); line-height: 1; }
+.dashboard-card a { color: var(--yellow); }
+.dashboard-card a:hover { text-decoration: underline; }
+
+/* ══ PRICING — gold cards on cobalt ══ */
+.pricing-card {
+  background: rgba(212,175,55,0.12);
+  border: 1px solid rgba(212,175,55,0.4);
+  color: var(--yellow);
+}
+.pricing-card::before { background: linear-gradient(90deg, var(--gold), var(--yellow)); }
+.pricing-card:hover { border-color: var(--yellow); background: rgba(212,175,55,0.2); }
+.pricing-card .badge { background: rgba(212,175,55,0.2); color: var(--yellow); }
+.pricing-card strong { color: #fff; font-size: 1.3rem; }
+.pricing-card .action-btn { background: var(--gold); color: var(--black); margin-top: 1.25rem; }
+.pricing-card .action-btn:hover { background: var(--yellow); }
+
+/* ══ REVIEWS — warm cards on brown ══ */
+.review-card {
+  background: rgba(255,220,160,0.1);
+  border: 1px solid rgba(255,200,120,0.3);
+  color: #fde8b8;
+}
+.review-card::before { background: linear-gradient(90deg, #e8a040, var(--yellow)); }
+.review-card:hover { border-color: var(--yellow); background: rgba(255,220,160,0.18); }
+.review-card .badge { background: rgba(252,240,68,0.12); color: var(--yellow); }
+.review-card .stars { color: var(--yellow); font-size: 1.1rem; margin: 0.3rem 0 0.6rem; letter-spacing: 2px; }
+.review-card .review-date { font-size: 0.78rem; opacity: 0.6; margin-top: 0.75rem; letter-spacing: 1px; }
+.review-card blockquote { font-style: italic; margin-top: 0.5rem; font-size: 0.92rem; line-height: 1.6; opacity: 0.9; }
+
+/* ── Meal plans ── */
+.meal-day { text-align: left; }
+.meal-day summary { cursor: pointer; font-weight: 700; letter-spacing: 1px; margin-bottom: 0.75rem; }
+.meal-day h4 { margin-top: 1rem; margin-bottom: 0.5rem; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 1px; }
+.meal-day .substitutions { margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid rgba(255,255,255,0.2); }
+.meal-day ul { list-style: disc; padding-left: 1.2rem; }
+.meal-info-link { margin-top: 1.5rem; display: inline-block; color: var(--yellow); text-decoration: none; letter-spacing: 2px; font-size: 0.85rem; }
+.meal-info-link:hover { text-decoration: underline; }
+
+/* ── Forms ── */
+form {
+  width: 100%; max-width: 640px; background: rgba(0,0,0,0.92);
+  border: 1px solid rgba(212,175,55,0.35); border-radius: var(--radius);
+  padding: 1.5rem; margin: 0 auto;
+}
+label { display: block; margin-top: 1rem; margin-bottom: 0.35rem; font-weight: 700; letter-spacing: 0.5px; }
+input[type=text], input[type=number], input[type=email], input[type=password],
+input[type=date], select, textarea {
+  width: 100%; padding: 12px; border: 1px solid rgba(255,255,255,0.25);
+  border-radius: 6px; color: var(--black); background: var(--stone); outline: none;
+}
+textarea { min-height: 110px; resize: vertical; }
+input:focus, textarea:focus, select:focus {
+  border-color: var(--yellow); box-shadow: 0 0 0 2px rgba(252,240,68,0.25);
+}
+.form-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+
+/* ── Reveal animation ── */
+.program-card, .splits-card, .pricing-card, .dashboard-card, .review-card, .feedback-card {
+  opacity: 0; transform: translateY(20px); transition: opacity 0.5s ease, transform 0.5s ease;
+}
+.program-card.visible, .splits-card.visible, .pricing-card.visible,
+.dashboard-card.visible, .review-card.visible, .feedback-card.visible {
+  opacity: 1; transform: translateY(0);
+}
+/* Ensure cards are visible when JS hasn't fired yet or scroll hasn't triggered */
+.program-card, .splits-card {
+  opacity: 1; transform: translateY(0);
+}
+
+/* ── Footer ── */
+footer { padding: 1.5rem; text-align: center; color: var(--stone); background: var(--black); border-top: 1px solid rgba(212,175,55,0.2); }
+
+/* ── Onboarding Modal (shown after payment) ── */
+.onboarding-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.88); z-index: 2100;
+  align-items: center; justify-content: center;
+  backdrop-filter: blur(4px);
+}
+.onboarding-overlay.open { display: flex; }
+.onboarding-modal {
+  background: #111; border: 1px solid rgba(212,175,55,0.4);
+  border-radius: 16px; padding: 2rem; width: 100%;
+  max-width: 560px; max-height: 90vh; overflow-y: auto;
+  position: relative; color: var(--gold); animation: modalIn 0.25s ease-out;
+}
+.onboarding-modal h2 { font-size: 1.3rem; letter-spacing: 2px; text-align: center; margin-bottom: 0.5rem; }
+.onboarding-modal .sub { text-align: center; font-size: 0.8rem; letter-spacing: 1px; color: var(--stone); margin-bottom: 1.5rem; }
+.onboarding-close {
+  position: absolute; top: 1rem; right: 1rem;
+  background: none; border: none; color: var(--stone);
+  font-size: 1.4rem; cursor: pointer; line-height: 1;
+}
+.onboarding-close:hover { color: var(--gold); }
+.onboarding-msg { margin-top: 0.75rem; font-size: 0.82rem; text-align: center; min-height: 1.2em; }
+.onboarding-msg.error   { color: #ff6b6b; }
+.onboarding-msg.success { color: #6bffb8; }
+
+/* ── Review submission form ── */
+.review-submit-wrap { margin-top: 1.5rem; width: 100%; max-width: 500px; margin-inline: auto; }
+.review-submit-wrap h3 { font-size: 1rem; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 1rem; text-align: center; color: var(--yellow); }
+.review-submit-wrap .star-row { display: flex; gap: 0.5rem; justify-content: center; margin-bottom: 1rem; }
+.star-btn { background: none; border: none; font-size: 1.6rem; cursor: pointer; color: rgba(252,240,68,0.3); transition: color 0.2s; }
+.star-btn.selected, .star-btn:hover { color: var(--yellow); }
+.review-status { margin-top: 0.75rem; text-align: center; font-size: 0.82rem; letter-spacing: 1px; }
+.review-status.pending  { color: var(--yellow); }
+.review-status.approved { color: #6bffb8; }
+
+/* ── Workout History Tab ── */
+.history-tab-wrap { width: 100%; margin-top: 1.5rem; }
+.history-tab-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;
+}
+.history-tab-header h3 { font-size: 0.95rem; letter-spacing: 2px; text-transform: uppercase; color: var(--yellow); }
+.history-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+.history-table th {
+  text-align: left; padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  color: var(--stone); font-weight: 400; letter-spacing: 1px;
+  text-transform: uppercase; font-size: 0.75rem;
+}
+.history-table td { padding: 0.6rem 0.75rem; border-bottom: 1px solid rgba(255,255,255,0.05); color: #f0f0f0; }
+.history-table tr:last-child td { border-bottom: none; }
+.history-empty { text-align: center; padding: 1.5rem; opacity: 0.5; letter-spacing: 1px; font-size: 0.85rem; }
+.history-log-form { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: flex-end; margin-bottom: 1rem; }
+.history-log-form input, .history-log-form select {
+  flex: 1; min-width: 120px; padding: 9px 10px;
+  background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 8px; color: #fff; font-size: 0.85rem; font-family: inherit;
+}
+.history-log-form input::placeholder { color: var(--stone); }
+.history-log-form button {
+  padding: 9px 1.2rem; background: var(--gold); color: var(--black);
+  border: none; border-radius: 8px; font-weight: 700; cursor: pointer;
+  font-size: 0.8rem; letter-spacing: 1px; text-transform: uppercase; font-family: inherit;
+  white-space: nowrap;
+}
+.history-log-form button:hover { background: var(--yellow); }
+
+/* ── Auth Modal ── */
+.auth-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.85);
+  z-index: 2000;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(4px);
+}
+.auth-overlay.open { display: flex; }
+
+.auth-modal {
+  background: #111;
+  border: 1px solid rgba(212,175,55,0.4);
+  border-radius: 16px;
+  padding: 2rem;
+  width: 100%;
+  max-width: 420px;
+  position: relative;
+  color: var(--gold);
+  animation: modalIn 0.25s ease-out;
+}
+@keyframes modalIn {
+  from { opacity: 0; transform: translateY(-16px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.auth-modal h2 { font-size: 1.4rem; letter-spacing: 2px; text-align: center; margin-bottom: 1.5rem; }
+.auth-close {
+  position: absolute; top: 1rem; right: 1rem;
+  background: none; border: none; color: var(--stone);
+  font-size: 1.4rem; cursor: pointer; line-height: 1;
+}
+.auth-close:hover { color: var(--gold); }
+
+.auth-tabs { display: flex; gap: 0; margin-bottom: 1.5rem; border-radius: 8px; overflow: hidden; border: 1px solid rgba(212,175,55,0.25); }
+.auth-tab {
+  flex: 1; padding: 0.6rem; background: transparent;
+  border: none; color: var(--stone); cursor: pointer;
+  text-transform: uppercase; letter-spacing: 1.5px; font-size: 0.75rem;
+  transition: var(--transition);
+}
+.auth-tab.active { background: var(--gold); color: var(--black); font-weight: 700; }
+
+.auth-field { margin-bottom: 1rem; }
+.auth-field label { display: block; font-size: 0.8rem; letter-spacing: 1px; margin-bottom: 0.35rem; color: var(--stone); }
+.auth-field input {
+  width: 100%; padding: 11px 12px;
+  background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 8px; color: #fff; outline: none; font-size: 0.95rem;
+}
+.auth-field input:focus { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(212,175,55,0.2); }
+
+.auth-submit {
+  width: 100%; padding: 0.85rem; background: var(--gold); color: var(--black);
+  border: none; border-radius: 8px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 2px; cursor: pointer; transition: var(--transition); margin-top: 0.25rem;
+}
+.auth-submit:hover { background: var(--yellow); }
+
+.auth-divider { text-align: center; color: var(--stone); font-size: 0.8rem; margin: 1rem 0; letter-spacing: 1px; }
+
+.google-btn {
+  width: 100%; padding: 0.8rem; background: #fff; color: #333;
+  border: none; border-radius: 8px; font-weight: 700; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 0.6rem;
+  letter-spacing: 1px; font-size: 0.85rem; transition: var(--transition);
+}
+.google-btn:hover { background: #f0f0f0; }
+.google-btn svg { width: 18px; height: 18px; }
+
+.auth-msg {
+  margin-top: 0.9rem; font-size: 0.82rem; text-align: center;
+  min-height: 1.2em; letter-spacing: 0.5px;
+}
+.auth-msg.error { color: #ff6b6b; }
+.auth-msg.success { color: #6bffb8; }
+
+/* ── Header auth state ── */
+#header-user-name {
+  font-size: 0.78rem; letter-spacing: 1.5px; text-transform: uppercase;
+  color: var(--gold); white-space: nowrap;
+}
+.logout-btn {
+  display: inline-block; padding: 0.65rem 1rem; background: transparent;
+  color: var(--stone); border: 1px solid rgba(212,175,55,0.35);
+  text-transform: uppercase; letter-spacing: 2px; font-weight: 700;
+  border-radius: var(--radius); cursor: pointer; font-size: 0.75rem;
+  transition: var(--transition); white-space: nowrap;
+}
+.logout-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+/* ── Push notifications ── */
+.notif-btn {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  padding: 0.55rem 1rem; border: none; border-radius: 8px;
+  font-size: 0.78rem; font-weight: 700; letter-spacing: 1.5px;
+  text-transform: uppercase; cursor: pointer;
+  transition: var(--transition); font-family: inherit;
+}
+.notif-on  { background: rgba(107,255,184,0.15); color: #6bffb8; border: 1px solid rgba(107,255,184,0.3); }
+.notif-off { background: rgba(255,255,255,0.07); color: var(--stone); border: 1px solid rgba(255,255,255,0.15); }
+.notif-on:hover  { background: rgba(107,255,184,0.25); }
+.notif-off:hover { background: rgba(255,255,255,0.13); color: var(--gold); }
+
+/* FCM in-app toast */
+#fcm-toast {
+  position: fixed; bottom: 1.5rem; right: 1.5rem;
+  z-index: 3000; opacity: 0; pointer-events: none;
+  transform: translateY(12px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  max-width: 340px; width: calc(100% - 3rem);
+}
+#fcm-toast.show { opacity: 1; pointer-events: auto; transform: translateY(0); }
+.fcm-toast-inner {
+  background: #1a1a1a; border: 1px solid rgba(212,175,55,0.35);
+  border-radius: 12px; padding: 1rem 1.25rem;
+  color: #f0f0f0; box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  position: relative;
+}
+.fcm-toast-inner strong {
+  display: block; font-size: 0.88rem; letter-spacing: 1px;
+  color: var(--gold); margin-bottom: 0.3rem;
+}
+.fcm-toast-inner p { font-size: 0.85rem; opacity: 0.85; margin: 0; }
+.fcm-toast-inner button {
+  position: absolute; top: 0.6rem; right: 0.75rem;
+  background: none; border: none; color: var(--stone);
+  font-size: 1.1rem; cursor: pointer; line-height: 1;
+}
+.fcm-toast-inner button:hover { color: var(--gold); }
+
+/* ── Stripe pricing ── */
+.currency-toggle {
+  display: inline-flex; border: 1px solid rgba(212,175,55,0.4);
+  border-radius: 999px; overflow: hidden;
+}
+.currency-btn {
+  padding: 0.5rem 1.25rem; background: transparent; border: none;
+  color: var(--yellow); cursor: pointer; font-size: 0.78rem;
+  letter-spacing: 2px; text-transform: uppercase; font-weight: 700;
+  transition: var(--transition); font-family: inherit;
+}
+.currency-btn.active { background: var(--gold); color: var(--black); }
+.currency-btn:hover:not(.active) { background: rgba(212,175,55,0.15); }
+
+.price-display { margin: 0.75rem 0 0.5rem; }
+.price-amount {
+  font-size: 2.2rem; font-weight: 900; color: #fff; letter-spacing: -1px;
+}
+.price-currency {
+  font-size: 0.8rem; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--gold); margin-left: 0.3rem; font-weight: 700;
+}
+.price-savings {
+  font-size: 0.78rem; color: #6bffb8; letter-spacing: 1px;
+  text-transform: uppercase; margin-bottom: 0.75rem; font-weight: 700;
+}
+.pricing-featured {
+  border-color: rgba(252,240,68,0.5) !important;
+  background: rgba(212,175,55,0.15) !important;
+  box-shadow: 0 0 30px rgba(212,175,55,0.12);
+}
+/* STRIPE REMOVED: .stripe-btn { width: 100%; margin-top: 1.25rem; } */
+/* STRIPE REMOVED: .stripe-note { ... } */
+
+/* ── Lynk payment button & note ── */
+.lynk-btn { width: 100%; margin-top: 1.25rem; background: var(--gold); color: var(--black); }
+.lynk-btn:hover { background: var(--yellow); }
+.lynk-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.lynk-note {
+  font-size: 0.7rem; letter-spacing: 1px; text-align: center;
+  margin-top: 0.6rem; opacity: 0.55; text-transform: uppercase; color: var(--yellow);
+}
+/* Payment status badge shown after Lynk payment confirmed */
+.payment-badge {
+  display: inline-block; margin-top: 0.75rem; padding: 0.3rem 0.75rem;
+  border-radius: 999px; font-size: 0.7rem; text-transform: uppercase;
+  letter-spacing: 1.5px; font-weight: 700;
+}
+.payment-badge.paid    { background: rgba(107,255,184,0.18); color: #6bffb8; border: 1px solid rgba(107,255,184,0.35); }
+.payment-badge.pending { background: rgba(252,240,68,0.12);  color: var(--yellow); border: 1px solid rgba(252,240,68,0.3); }
+
+/* ── Workout tracking cards ── */
+.workout-status-bar {
+  position: absolute; top: 0; left: 0; height: 4px; width: 100%;
+  border-radius: 14px 14px 0 0; transition: background 0.4s ease;
+}
+.wcard-completed .workout-status-bar { background: linear-gradient(90deg, #6bffb8, #00e587); }
+.wcard-missed    .workout-status-bar { background: linear-gradient(90deg, #ff6b6b, #e84040); }
+.wcard-progress  .workout-status-bar { background: linear-gradient(90deg, var(--gold), var(--yellow)); }
+
+.wcard-completed { border-color: rgba(107,255,184,0.35) !important; }
+.wcard-missed    { border-color: rgba(255,107,107,0.35) !important; }
+.wcard-progress  { border-color: rgba(212,175,55,0.5)  !important; }
+
+.workout-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: center; margin-top: auto; }
+
+.btn-complete, .btn-missed, .btn-inprogress, .btn-reset {
+  flex: 1; min-width: 80px; padding: 0.55rem 0.5rem;
+  border: none; border-radius: 8px; cursor: pointer;
+  font-size: 0.72rem; font-weight: 700; letter-spacing: 1px;
+  text-transform: uppercase; transition: var(--transition);
+  font-family: inherit;
+}
+.btn-complete   { background: rgba(107,255,184,0.15); color: #6bffb8; border: 1px solid rgba(107,255,184,0.3); }
+.btn-missed     { background: rgba(255,107,107,0.15); color: #ff6b6b; border: 1px solid rgba(255,107,107,0.3); }
+.btn-inprogress { background: rgba(212,175,55,0.15);  color: var(--yellow); border: 1px solid rgba(212,175,55,0.3); }
+.btn-reset      { background: rgba(255,255,255,0.06); color: var(--stone); border: 1px solid rgba(255,255,255,0.12); }
+
+.btn-complete:hover   { background: rgba(107,255,184,0.28); }
+.btn-missed:hover     { background: rgba(255,107,107,0.28); }
+.btn-inprogress:hover { background: rgba(212,175,55,0.28); }
+.btn-reset:hover      { background: rgba(255,255,255,0.12); }
+
+.btn-complete.active   { background: #6bffb8; color: #0a0a0a; }
+.btn-missed.active     { background: #ff6b6b; color: #0a0a0a; }
+.btn-inprogress.active { background: var(--yellow); color: #0a0a0a; }
+
+.workout-saved-msg {
+  font-size: 0.72rem; letter-spacing: 1px; text-align: center;
+  margin-top: 0.5rem; min-height: 1em; transition: opacity 0.3s;
+}
+
+/* ── Dashboard detail panel ── */
+.detail-panel {
+  background: rgba(0,0,0,0.82);
+  border: 1px solid rgba(212,175,55,0.25);
+  border-radius: 14px;
+  padding: 1.25rem 1.5rem;
+  color: #f0f0f0;
+  animation: modalIn 0.2s ease-out;
+}
+.detail-panel h4 {
+  font-size: 0.85rem; text-transform: uppercase;
+  letter-spacing: 2px; color: var(--gold); margin-bottom: 1rem;
+}
+.detail-panel table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+.detail-panel th {
+  text-align: left; padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  color: var(--stone); font-weight: 400; letter-spacing: 1px;
+  text-transform: uppercase; font-size: 0.75rem;
+}
+.detail-panel td { padding: 0.6rem 0.75rem; border-bottom: 1px solid rgba(255,255,255,0.05); }
+.detail-panel tr:last-child td { border-bottom: none; }
+.detail-panel .empty { text-align: center; padding: 1.5rem; opacity: 0.5; letter-spacing: 1px; font-size: 0.85rem; }
+.status-pill { display: inline-block; padding: 0.2rem 0.55rem; border-radius: 999px; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; }
+.status-completed { background: rgba(107,255,184,0.15); color: #6bffb8; }
+.status-missed    { background: rgba(255,107,107,0.15); color: #ff6b6b; }
+.status-progress  { background: rgba(252,240,68,0.15);  color: var(--yellow); }
+
+/* ── Auth notice on dashboard ── */
+.auth-notice {
+  text-align: center; padding: 2rem; color: var(--yellow);
+  letter-spacing: 1px; font-size: 0.9rem;
+}
+.auth-notice a { color: var(--yellow); text-decoration: underline; cursor: pointer; }
+
+/* ── Responsive ── */
+@media (max-width: 1024px) {
+  header { gap: 1rem; padding: 0 1rem; }
+  nav ul { gap: 0.75rem; }
+  .header-actions { display: none; }
+}
+@media (max-width: 768px) {
+  html { scroll-snap-type: none; }
+  #dot-nav { display: none; }
+  header { height: auto; flex-direction: column; align-items: flex-start; padding: 1rem; }
+  section { padding-top: 120px; }
+  .section-inner { padding: 1.25rem 1rem; min-height: auto; }
+  .form-row { grid-template-columns: 1fr; }
+  nav ul { justify-content: flex-start; gap: 0.5rem 0.75rem; }
+  nav a { font-size: 0.75rem; }
+  .hero-content h1 { letter-spacing: 4px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">IRONCLAD FITNESS</div>
+  <nav aria-label="Main navigation">
+    <ul>
+      <li><a href="#home">Home</a></li>
+      <li><a href="#programs">Programs</a></li>
+      <li><a href="#splits">Workout Splits</a></li>
+      <li><a href="#meal-plans">Meal Plans</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#dashboard" onclick="requireAuth(event)">Dashboard</a></li>
+      <li><a href="#reviews">Reviews</a></li>
+
+      <!-- <li><a href="#join-now">Join Now</a></li> -->
+    </ul>
+  </nav>
+  <div class="header-actions" id="header-actions">
+    <a class="small-btn" href="#pricing" onclick="openAuthModal('signup'); return false;">Join</a>
+    <button class="small-btn" onclick="openAuthModal('login')">Login</button>
+  </div>
+</header>
+
+<nav id="dot-nav" aria-label="Section navigation">
+  <a class="dot" href="#home"></a>
+  <a class="dot" href="#programs"></a>
+  <a class="dot" href="#splits"></a>
+  <a class="dot" href="#meal-plans"></a>
+  <a class="dot" href="#pricing"></a>
+  <a class="dot" href="#dashboard"></a>
+  <a class="dot" href="#reviews"></a>
+
+  <!-- <a class="dot" href="#join-now"></a> -->
+</nav>
+
+<main>
+
+  <!-- Home -->
+  <section id="home" style="background-image: url('image1.jpg'); background-size: cover; background-position: center;">
+    <div class="section-inner">
+      <div style="position:absolute;inset:0;background:rgba(0,0,0,0.55);"></div>
+      <div class="hero-content" style="position:relative;z-index:1;">
+        <h1>IRONCLAD FITNESS</h1>
+        <p>Where fitness attracts health</p>
+        <a class="hero-btn" href="#pricing">Get Started</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Programs — golden/yellow bg, dark cards -->
+  <section id="programs">
+    <div class="section-inner">
+      <div class="card-grid">
+        <div class="card program-card" style="background-image:url('image2.jpg')">
+          <div class="card-overlay"></div><span class="badge">Beginner</span>
+          <h3>Beginner Gym</h3>
+          <p>Structured gym-based training for clients starting their fitness journey.</p>
+          <a href="#pricing">Get Started</a>
+        </div>
+        <div class="card program-card" style="background-image:url('image2.jpg')">
+          <div class="card-overlay"></div><span class="badge">Beginner</span>
+          <h3>Beginner Home</h3>
+          <p>Simple at-home workouts designed for beginners with minimal equipment.</p>
+          <a href="#pricing">Get Started</a>
+        </div>
+        <div class="card program-card" style="background-image:url('image2.jpg')">
+          <div class="card-overlay"></div><span class="badge">Advanced</span>
+          <h3>Advanced Gym</h3>
+          <p>Progressive gym programming for clients ready for more intensity and volume.</p>
+          <a href="#pricing">Get Started</a>
+        </div>
+        <div class="card program-card" style="background-image:url('image2.jpg')">
+          <div class="card-overlay"></div><span class="badge">Advanced</span>
+          <h3>Advanced Home</h3>
+          <p>Advanced home training built for consistency, control, and progression.</p>
+          <a href="#pricing">Get Started</a>
+        </div>
+        <div class="card program-card" style="background-image:url('image2.jpg')">
+          <div class="card-overlay"></div><span class="badge">Elite</span>
+          <h3>Elite Gym</h3>
+          <p>High-performance training for serious muscle growth and athletic output.</p>
+          <a href="#pricing">Get Started</a>
+        </div>
+        <div class="card program-card" style="background-image:url('image2.jpg')">
+          <div class="card-overlay"></div><span class="badge">Elite</span>
+          <h3>Elite Home</h3>
+          <p>Elite-level home workouts focused on bodyweight strength and conditioning.</p>
+          <a href="#pricing">Get Started</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Workout Splits -->
+  <section id="splits">
+    <div class="section-inner" style="flex-direction:column; align-items:stretch;">
+
+      <!-- Header row -->
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem; flex-wrap:wrap; gap:0.75rem;">
+        <div>
+          <h2 style="font-size:1.1rem; letter-spacing:3px; text-transform:uppercase; color:var(--yellow);">This Week's Splits</h2>
+          <p id="splits-date" style="font-size:0.78rem; letter-spacing:1.5px; opacity:0.6; margin-top:0.25rem;"></p>
+        </div>
+        <!-- Weekly progress bar -->
+        <div style="display:flex; align-items:center; gap:0.75rem;">
+          <span style="font-size:0.75rem; letter-spacing:1px; text-transform:uppercase; opacity:0.7;">Week Progress</span>
+          <div style="width:140px; height:8px; background:rgba(255,255,255,0.12); border-radius:999px; overflow:hidden;">
+            <div id="week-progress-bar" style="height:100%; width:0%; background:linear-gradient(90deg,var(--gold),var(--yellow)); border-radius:999px; transition:width 0.5s ease;"></div>
+          </div>
+          <span id="week-progress-label" style="font-size:0.78rem; color:var(--yellow); font-weight:700;">0/5</span>
+        </div>
+      </div>
+
+      <!-- Not logged in notice -->
+      <div id="splits-gate" style="display:none;">
+        <div class="auth-notice" style="color:var(--yellow);">
+          <p>Please <a onclick="openAuthModal('login')" style="color:var(--yellow);">log in</a> to track your workouts.</p>
+        </div>
+      </div>
+
+      <!-- Workout cards grid -->
+      <div class="card-grid" id="splits-grid">
+
+        <div class="card splits-card" id="wcard-monday" data-day="monday" data-label="Monday – Upper Body" style="background-image:url('image3.jpg')">
+          <div class="card-overlay"></div>
+          <div class="workout-status-bar" id="wbar-monday"></div>
+          <span class="badge" style="background:rgba(252,240,68,0.12); color:var(--yellow);">Upper Body</span>
+          <h3>Monday</h3>
+          <p style="margin-bottom:0.75rem;">3 chest · 1 shoulder · 2 triceps · 2 abs</p>
+          <ul style="font-size:0.85rem; text-align:left; padding-left:1.1rem; margin-bottom:1rem; opacity:0.85;">
+            <li>Bench Press — 4×8</li>
+            <li>Incline Dumbbell Press — 3×10</li>
+            <li>Cable Fly — 3×12</li>
+            <li>Lateral Raise — 3×15</li>
+            <li>Tricep Pushdown — 3×12</li>
+            <li>Overhead Tricep Ext — 3×10</li>
+            <li>Cable Crunch — 3×15</li>
+            <li>Leg Raise — 3×15</li>
+          </ul>
+          <div class="workout-actions" id="wactions-monday"></div>
+        </div>
+
+        <div class="card splits-card" id="wcard-tuesday" data-day="tuesday" data-label="Tuesday – Upper Body" style="background-image:url('image3.jpg')">
+          <div class="card-overlay"></div>
+          <div class="workout-status-bar" id="wbar-tuesday"></div>
+          <span class="badge" style="background:rgba(252,240,68,0.12); color:var(--yellow);">Upper Body</span>
+          <h3>Tuesday</h3>
+          <p style="margin-bottom:0.75rem;">3 back · 1 rear delts · 1 traps · 2 biceps</p>
+          <ul style="font-size:0.85rem; text-align:left; padding-left:1.1rem; margin-bottom:1rem; opacity:0.85;">
+            <li>Deadlift — 4×6</li>
+            <li>Bent-Over Row — 4×8</li>
+            <li>Lat Pulldown — 3×10</li>
+            <li>Reverse Fly — 3×15</li>
+            <li>Barbell Shrug — 3×12</li>
+            <li>Barbell Curl — 3×10</li>
+            <li>Hammer Curl — 3×12</li>
+          </ul>
+          <div class="workout-actions" id="wactions-tuesday"></div>
+        </div>
+
+        <div class="card splits-card" id="wcard-wednesday" data-day="wednesday" data-label="Wednesday – Lower Body" style="background-image:url('image3.jpg')">
+          <div class="card-overlay"></div>
+          <div class="workout-status-bar" id="wbar-wednesday"></div>
+          <span class="badge" style="background:rgba(252,240,68,0.12); color:var(--yellow);">Lower Body</span>
+          <h3>Wednesday</h3>
+          <p style="margin-bottom:0.75rem;">3 quads · 2 hamstrings · 1 calves · 2 abs</p>
+          <ul style="font-size:0.85rem; text-align:left; padding-left:1.1rem; margin-bottom:1rem; opacity:0.85;">
+            <li>Back Squat — 4×8</li>
+            <li>Leg Press — 3×12</li>
+            <li>Leg Extension — 3×15</li>
+            <li>Romanian Deadlift — 4×8</li>
+            <li>Lying Leg Curl — 3×12</li>
+            <li>Standing Calf Raise — 4×15</li>
+            <li>Hanging Knee Raise — 3×15</li>
+            <li>Plank — 3×45s</li>
+          </ul>
+          <div class="workout-actions" id="wactions-wednesday"></div>
+        </div>
+
+        <div class="card splits-card" id="wcard-thursday" data-day="thursday" data-label="Thursday – Upper Body" style="background-image:url('image3.jpg')">
+          <div class="card-overlay"></div>
+          <div class="workout-status-bar" id="wbar-thursday"></div>
+          <span class="badge" style="background:rgba(252,240,68,0.12); color:var(--yellow);">Upper Body</span>
+          <h3>Thursday</h3>
+          <p style="margin-bottom:0.75rem;">2 chest · 2 back · 1 shoulder · 1 bicep · 1 tricep</p>
+          <ul style="font-size:0.85rem; text-align:left; padding-left:1.1rem; margin-bottom:1rem; opacity:0.85;">
+            <li>Dumbbell Press — 3×10</li>
+            <li>Cable Chest Press — 3×12</li>
+            <li>Seated Row — 3×10</li>
+            <li>Single-Arm Row — 3×12</li>
+            <li>Arnold Press — 3×10</li>
+            <li>Preacher Curl — 3×12</li>
+            <li>Skull Crusher — 3×12</li>
+          </ul>
+          <div class="workout-actions" id="wactions-thursday"></div>
+        </div>
+
+        <div class="card splits-card" id="wcard-friday" data-day="friday" data-label="Friday – Lower Body" style="background-image:url('image3.jpg')">
+          <div class="card-overlay"></div>
+          <div class="workout-status-bar" id="wbar-friday"></div>
+          <span class="badge" style="background:rgba(252,240,68,0.12); color:var(--yellow);">Lower Body</span>
+          <h3>Friday</h3>
+          <p style="margin-bottom:0.75rem;">3 hamstrings · 2 quads · 2 calves · 2 abs</p>
+          <ul style="font-size:0.85rem; text-align:left; padding-left:1.1rem; margin-bottom:1rem; opacity:0.85;">
+            <li>Stiff-Leg Deadlift — 4×8</li>
+            <li>Lying Leg Curl — 3×12</li>
+            <li>Nordic Curl — 3×8</li>
+            <li>Hack Squat — 3×10</li>
+            <li>Goblet Squat — 3×15</li>
+            <li>Seated Calf Raise — 3×20</li>
+            <li>Donkey Calf Raise — 3×15</li>
+            <li>Ab Wheel Rollout — 3×12</li>
+            <li>Side Plank — 3×30s each</li>
+          </ul>
+          <div class="workout-actions" id="wactions-friday"></div>
+        </div>
+
+      </div>
+
+      <!-- ── Workout History Tab ── -->
+      <div class="history-tab-wrap" id="history-tab-wrap" style="display:none;">
+        <div class="card" style="background:rgba(0,0,0,0.82); border:1px solid rgba(212,175,55,0.25);">
+          <div class="history-tab-header">
+            <h3>Workout History</h3>
+            <button class="btn-complete" style="padding:0.45rem 1rem; font-size:0.75rem;" onclick="toggleHistoryForm()">+ Log Entry</button>
+          </div>
+          <!-- Quick log form (hidden by default, toggle above) -->
+          <div id="history-log-form-wrap" style="display:none; margin-bottom:1rem;">
+            <div class="history-log-form">
+              <input type="date" id="hist-date" placeholder="Date">
+              <input type="text" id="hist-exercise" placeholder="Exercise (e.g. Bench Press)">
+              <input type="number" id="hist-sets" placeholder="Sets" style="max-width:80px;">
+              <input type="number" id="hist-reps" placeholder="Reps" style="max-width:80px;">
+              <input type="number" id="hist-weight" placeholder="Weight (kg)" style="max-width:110px;">
+              <input type="text" id="hist-notes" placeholder="Notes (optional)">
+              <button onclick="submitHistoryEntry()">Save</button>
+            </div>
+            <p id="hist-msg" style="font-size:0.78rem; letter-spacing:1px; min-height:1em;"></p>
+          </div>
+          <!-- History table -->
+          <div id="history-table-wrap">
+            <div class="history-empty" id="history-empty-msg">No workout history yet. Log your first session above.</div>
+            <table class="history-table" id="history-table" style="display:none;">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Exercise</th>
+                  <th>Sets</th>
+                  <th>Reps</th>
+                  <th>Weight</th>
+                  <th>Notes</th>
+                </tr>
+              </thead>
+              <tbody id="history-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+  <section id="meal-plans">
+    <div class="section-inner">
+      <div class="card-grid">
+        <details class="card meal-day" style="background-image:url('image4.jpg')">
+          <div class="card-overlay"></div><summary>Sunday</summary>
+          <ul>
+            <li>Breakfast: Eggs sunny-side up and avocado toast with fresh fruit</li>
+            <li>Snack: Protein balls with almond butter and an orange</li>
+            <li>Lunch: Pork tenderloin slices with roasted garlic potatoes, green beans, and carrots</li>
+            <li>Snack: Protein shake and strawberries</li>
+            <li>Dinner: Turkey meatballs, marinara sauce, parmesan cheese over pasta, with sautéed kale</li>
+          </ul>
+          <div class="substitutions">
+            <h4>Substitutions</h4>
+            <ul>
+              <li>Protein swaps: chicken, tuna, turkey, lean beef</li>
+              <li>Carb swaps: rice, potatoes, oats, quinoa</li>
+              <li>Veg swaps: broccoli, spinach, green beans, asparagus</li>
+            </ul>
+          </div>
+          <a class="action-btn" href="#pricing">Get Started</a>
+        </details>
+        <details class="card meal-day" style="background-image:url('image4.jpg')">
+          <div class="card-overlay"></div><summary>Monday</summary>
+          <ul>
+            <li>Breakfast: Scrambled eggs with mushrooms, oatmeal, and a pear</li>
+            <li>Snack: Low-fat cottage cheese with blueberries</li>
+            <li>Lunch: Venison burger, white rice, and broccoli</li>
+            <li>Snack: Protein shake and a banana</li>
+            <li>Dinner: Salmon, quinoa, and asparagus</li>
+          </ul>
+          <div class="substitutions">
+            <h4>Substitutions</h4>
+            <ul>
+              <li>Salmon may be replaced with chicken breast or tuna</li>
+              <li>Quinoa may be replaced with rice or sweet potato</li>
+              <li>Oatmeal may be replaced with whole-grain toast</li>
+            </ul>
+          </div>
+          <a class="action-btn" href="#pricing">Get Started</a>
+        </details>
+        <details class="card meal-day" style="background-image:url('image4.jpg')">
+          <div class="card-overlay"></div><summary>Tuesday</summary>
+          <ul>
+            <li>Breakfast: Protein pancakes with light syrup, peanut butter, and raspberries</li>
+            <li>Snack: Hard-boiled eggs and an apple</li>
+            <li>Lunch: Sirloin steak, sweet potato, and spinach salad with vinaigrette</li>
+            <li>Snack: Protein shake and a peach</li>
+            <li>Dinner: Ground turkey and marinara sauce over pasta, with cauliflower</li>
+          </ul>
+          <div class="substitutions">
+            <h4>Substitutions</h4>
+            <ul>
+              <li>Steak may be replaced with chicken or turkey</li>
+              <li>Sweet potato may be replaced with rice or oats</li>
+              <li>Peanut butter may be replaced with almond butter</li>
+            </ul>
+          </div>
+          <a class="action-btn" href="#pricing">Get Started</a>
+        </details>
+        <details class="card meal-day" style="background-image:url('image4.jpg')">
+          <div class="card-overlay"></div><summary>Wednesday</summary>
+          <ul>
+            <li>Breakfast: Chicken sausage with egg, roasted potatoes, and an apple</li>
+            <li>Snack: Greek yogurt, strawberries, and almonds</li>
+            <li>Lunch: Turkey breast, basmati rice, and mushrooms</li>
+            <li>Snack: Protein shake and grapes</li>
+            <li>Dinner: Mackerel, brown rice, asparagus, and salad leaves with vinaigrette</li>
+          </ul>
+          <div class="substitutions">
+            <h4>Substitutions</h4>
+            <ul>
+              <li>Mackerel may be replaced with salmon or tuna</li>
+              <li>Basmati rice may be replaced with quinoa or potatoes</li>
+              <li>Yogurt may be replaced with cottage cheese</li>
+            </ul>
+          </div>
+          <a class="action-btn" href="#pricing">Get Started</a>
+        </details>
+        <details class="card meal-day" style="background-image:url('image4.jpg')">
+          <div class="card-overlay"></div><summary>Thursday</summary>
+          <ul>
+            <li>Breakfast: Ground turkey, egg, cheese, and salsa in a whole-grain tortilla</li>
+            <li>Lunch: Chicken breast, baked potato, sour cream, and broccoli</li>
+            <li>Snack: Protein shake and mixed berries</li>
+            <li>Dinner: Stir-fry with shrimp, egg, brown rice, bell peppers, peas, and carrots</li>
+          </ul>
+          <div class="substitutions">
+            <h4>Substitutions</h4>
+            <ul>
+              <li>Chicken may be replaced with turkey or lean beef</li>
+              <li>Brown rice may be replaced with quinoa or white rice</li>
+              <li>Shrimp may be replaced with fish or chicken</li>
+            </ul>
+          </div>
+          <a class="action-btn" href="#pricing">Get Started</a>
+        </details>
+        <details class="card meal-day" style="background-image:url('image4.jpg')">
+          <div class="card-overlay"></div><summary>Friday</summary>
+          <ul>
+            <li>Breakfast: Blueberries, strawberries, and Greek yogurt on overnight oats</li>
+            <li>Snack: Jerky and mixed nuts with an orange</li>
+            <li>Lunch: Tilapia fillets with lime juice, black and pinto beans, and seasonal veggies</li>
+            <li>Snack: Protein shake and watermelon</li>
+            <li>Dinner: Ground beef with corn, brown rice, green peas, and beans</li>
+          </ul>
+          <div class="substitutions">
+            <h4>Substitutions</h4>
+            <ul>
+              <li>Tilapia may be replaced with salmon or chicken</li>
+              <li>Brown rice may be replaced with potatoes or quinoa</li>
+              <li>Ground beef may be replaced with turkey</li>
+            </ul>
+          </div>
+          <a class="action-btn" href="#pricing">Get Started</a>
+        </details>
+        <details class="card meal-day" style="background-image:url('image4.jpg')">
+          <div class="card-overlay"></div><summary>Saturday</summary>
+          <ul>
+            <li>Breakfast: Ground turkey and egg with corn, bell peppers, cheese, and salsa</li>
+            <li>Snack: Can of tuna with crackers and an apple</li>
+            <li>Lunch: Fish fillet and potato wedges with steamed broccoli and cauliflower</li>
+            <li>Snack: Protein shake and pear</li>
+            <li>Dinner: Diced beef with rice, black beans, and onions</li>
+          </ul>
+          <div class="substitutions">
+            <h4>Substitutions</h4>
+            <ul>
+              <li>Fish may be replaced with chicken or tuna</li>
+              <li>Potato wedges may be replaced with rice or sweet potato</li>
+              <li>Beef may be replaced with lean turkey</li>
+            </ul>
+          </div>
+          <a class="action-btn" href="#pricing">Get Started</a>
+        </details>
+        <a class="meal-info-link" href="https://www.healthline.com/nutrition/bodybuilding-meal-plan#benefits" target="_blank" rel="noopener noreferrer">
+          For more information, click here
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing — cobalt bg, gold cards -->
+  <section id="pricing">
+    <div class="section-inner" style="flex-direction:column; align-items:stretch;">
+
+      <div style="display:flex; justify-content:center; margin-bottom:1.75rem;">
+        <div class="currency-toggle">
+          <button class="currency-btn active" id="btn-usd" onclick="setCurrency('usd')">USD $</button>
+          <button class="currency-btn"        id="btn-jmd" onclick="setCurrency('jmd')">JMD J$</button>
+        </div>
+      </div>
+
+      <div class="card-grid">
+
+        <div class="card pricing-card" style="background-image:url('image5.jpg')">
+          <div class="card-overlay"></div><span class="badge">Training</span>
+          <h3>Workout Plan</h3>
+          <div class="price-display">
+            <span class="price-amount" id="price-workout">$250</span>
+            <span class="price-currency" id="price-workout-label">USD</span>
+          </div>
+          <ul>
+            <li>Custom training program</li>
+            <li>Gym or home option</li>
+            <li>Workout tracking access</li>
+            <li>5-day weekly split</li>
+            <li>Exercise list with sets &amp; reps</li>
+          </ul>
+          <!-- STRIPE REMOVED: <button class="action-btn stripe-btn" onclick="goToCheckout('workout')">Buy Workout Plan</button> -->
+          <!-- STRIPE REMOVED: <p class="stripe-note">Secure checkout via Stripe</p> -->
+          <!-- LYNK PAYMENT BUTTON -->
+          <button class="action-btn lynk-btn" onclick="initLynkPayment('workout')">Buy Workout Plan</button>
+          <p class="lynk-note">Secure checkout via Lynk</p>
+        </div>
+
+        <div class="card pricing-card" style="background-image:url('image6.jpg')">
+          <div class="card-overlay"></div><span class="badge">Nutrition</span>
+          <h3>Meal Plan</h3>
+          <div class="price-display">
+            <span class="price-amount" id="price-meal">$150</span>
+            <span class="price-currency" id="price-meal-label">USD</span>
+          </div>
+          <ul>
+            <li>Custom meal schedule</li>
+            <li>7-day full meal plan</li>
+            <li>Substitution options</li>
+            <li>Nutrition guidance</li>
+            <li>Macro-friendly meals</li>
+          </ul>
+          <!-- STRIPE REMOVED: <button class="action-btn stripe-btn" onclick="goToCheckout('meal')">Buy Meal Plan</button> -->
+          <!-- STRIPE REMOVED: <p class="stripe-note">Secure checkout via Stripe</p> -->
+          <!-- LYNK PAYMENT BUTTON -->
+          <button class="action-btn lynk-btn" onclick="initLynkPayment('meal')">Buy Meal Plan</button>
+          <p class="lynk-note">Secure checkout via Lynk</p>
+        </div>
+
+        <div class="card pricing-card pricing-featured" style="background-image:url('image7.jpg')">
+          <div class="card-overlay"></div><span class="badge" style="background:rgba(252,240,68,0.3);">Best Value</span>
+          <h3>Full Bundle</h3>
+          <div class="price-display">
+            <span class="price-amount" id="price-bundle">$350</span>
+            <span class="price-currency" id="price-bundle-label">USD</span>
+          </div>
+          <p class="price-savings" id="price-savings">Save $50 USD</p>
+          <ul>
+            <li>Everything in Workout Plan</li>
+            <li>Everything in Meal Plan</li>
+            <li>Priority support</li>
+            <li>Progress check-ins</li>
+            <li>Best value combo</li>
+          </ul>
+          <!-- STRIPE REMOVED: <button class="action-btn stripe-btn" onclick="goToCheckout('bundle')">Buy Bundle</button> -->
+          <!-- STRIPE REMOVED: <p class="stripe-note">Secure checkout via Stripe</p> -->
+          <!-- LYNK PAYMENT BUTTON -->
+          <button class="action-btn lynk-btn" onclick="initLynkPayment('bundle')">Buy Bundle</button>
+          <p class="lynk-note">Secure checkout via Lynk</p>
+        </div>
+
+      </div>
+
+      <!-- STRIPE REMOVED: <p style="...">Payments processed securely by Stripe...</p> -->
+      <p style="text-align:center; margin-top:1.5rem; font-size:0.75rem; letter-spacing:1.5px; opacity:0.5; text-transform:uppercase;">
+        Payments processed securely by Lynk &middot; No card details stored on this site
+      </p>
+
+    </div>
+  </section>
+
+  <!-- Dashboard — bronze/orange bg, dark cards -->
+  <section id="dashboard">
+    <div class="section-inner">
+
+      <!-- Shown when logged out or not admin -->
+      <div id="dashboard-gate" style="display:none; width:100%;">
+        <div class="auth-notice">
+          <p style="font-size:1.1rem; margin-bottom:1rem; letter-spacing:2px; text-transform:uppercase;">Admin Access Only</p>
+          <p>Please <a onclick="openAuthModal('login')">log in</a> with your admin account to view the dashboard.</p>
+        </div>
+      </div>
+
+      <!-- Shown while loading -->
+      <div id="dashboard-loading" style="width:100%;">
+        <div class="auth-notice">
+          <p style="letter-spacing:2px; text-transform:uppercase; opacity:0.6;">Loading dashboard…</p>
+        </div>
+      </div>
+
+      <!-- Live dashboard — hidden until auth confirmed as admin -->
+      <div id="dashboard-content" style="display:none; width:100%;">
+
+        <!-- Notification permission toggle -->
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
+          <button class="notif-btn notif-off" id="notif-toggle-btn"
+            onclick="window.requestNotificationPermission()">
+            🔕 Enable Notifications
+          </button>
+          <p style="font-size:0.72rem; letter-spacing:1px; opacity:0.45; text-transform:uppercase;">
+            Get alerted when clients complete or miss workouts
+          </p>
+        </div>
+
+        <!-- Last updated timestamp -->
+        <p id="dashboard-updated" style="text-align:right; font-size:0.72rem; letter-spacing:1px; opacity:0.5; margin-bottom:1rem; text-transform:uppercase;"></p>
+
+        <div class="card-grid">
+
+          <!-- Active Clients -->
+          <div class="card dashboard-card">
+            <span class="badge">Clients</span>
+            <h3>Active Clients</h3>
+            <div class="dashboard-stat" id="stat-active-clients">—</div>
+            <p>Clients currently enrolled and training.</p>
+            <a href="#" onclick="showClientList(event)">View Clients</a>
+          </div>
+
+          <!-- Workouts Completed Today -->
+          <div class="card dashboard-card">
+            <span class="badge">Today</span>
+            <h3>Workouts Completed</h3>
+            <div class="dashboard-stat" id="stat-completed-today">—</div>
+            <p>Sessions marked complete today.</p>
+            <a href="#" onclick="showCompletedList(event)">Check Progress</a>
+          </div>
+
+          <!-- Missed Workouts Today -->
+          <div class="card dashboard-card">
+            <span class="badge">Alerts</span>
+            <h3>Missed Workouts</h3>
+            <div class="dashboard-stat" id="stat-missed-today">—</div>
+            <p>Clients who missed a session today.</p>
+            <a href="#" onclick="showMissedList(event)">Review Missed</a>
+          </div>
+
+          <!-- Reviews Received -->
+          <div class="card dashboard-card">
+            <span class="badge">Reviews</span>
+            <h3>Reviews Received</h3>
+            <div class="dashboard-stat" id="stat-feedback-today">—</div>
+            <p>Total reviews submitted by clients.</p>
+            <a href="#" onclick="showFeedbackList(event)">View Reviews</a>
+          </div>
+
+        </div>
+
+        <!-- Expandable detail panels -->
+        <div id="dashboard-detail" style="margin-top:1.5rem; width:100%;"></div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Reviews — brown bg, warm cards -->
+  <section id="reviews">
+    <div class="section-inner">
+      <div class="card-grid" id="reviews-grid">
+        <div class="card review-card" style="background-image:url('image8.jpg')">
+          <div class="card-overlay"></div><span class="badge">Verified Client</span>
+          <h3>Marcus T.</h3>
+          <div class="stars">★★★★★</div>
+          <blockquote>"I lost 18 lbs in 10 weeks without losing muscle. Nicholas builds programs that actually fit your life — not some cookie-cutter plan. Best investment I've made in myself."</blockquote>
+          <p class="review-date">March 2025</p>
+        </div>
+        <div class="card review-card" style="background-image:url('image8.jpg')">
+          <div class="card-overlay"></div><span class="badge">Verified Client</span>
+          <h3>Kiesha R.</h3>
+          <div class="stars">★★★★★</div>
+          <blockquote>"The meal plan was a game changer. Every meal felt doable, the substitutions made it flexible, and I never felt like I was suffering. Down two dress sizes in 2 months."</blockquote>
+          <p class="review-date">January 2025</p>
+        </div>
+        <div class="card review-card" style="background-image:url('image8.jpg')">
+          <div class="card-overlay"></div><span class="badge">Verified Client</span>
+          <h3>Devon A.</h3>
+          <div class="stars">★★★★★</div>
+          <blockquote>"Started as a complete beginner — now 6 months in and I deadlift twice my bodyweight. The splits are perfectly structured and the accountability tracking keeps me honest."</blockquote>
+          <p class="review-date">April 2025</p>
+        </div>
+        <div class="card review-card" style="background-image:url('image8.jpg')">
+          <div class="card-overlay"></div><span class="badge">Verified Client</span>
+          <h3>Simone W.</h3>
+          <div class="stars">★★★★★</div>
+          <blockquote>"I travel constantly for work and thought fitness coaching wouldn't work for me. The home option proved me wrong. I train from hotel rooms and have never been in better shape."</blockquote>
+          <p class="review-date">February 2025</p>
+        </div>
+        <div class="card review-card" style="background-image:url('image8.jpg')">
+          <div class="card-overlay"></div><span class="badge">Verified Client</span>
+          <h3>Jamal F.</h3>
+          <div class="stars">★★★★★</div>
+          <blockquote>"The bundle is worth every dollar. Having the workout and nutrition side handled together made the results come faster than I expected. Gained 12 lbs of lean muscle in 3 months."</blockquote>
+          <p class="review-date">May 2025</p>
+        </div>
+        <div class="card review-card" style="background-image:url('image8.jpg')">
+          <div class="card-overlay"></div><span class="badge">Verified Client</span>
+          <h3>Natasha B.</h3>
+          <div class="stars">★★★★★</div>
+          <blockquote>"I'd tried every program online. IronClad is the first one that felt like it was made for me. The check-ins, the structure, the attention to detail — this is what real coaching looks like."</blockquote>
+          <p class="review-date">March 2025</p>
+        </div>
+      </div>
+
+      <!-- ── Member Review Submission ── -->
+      <div id="review-submit-section" style="display:none;">
+        <div class="review-submit-wrap card" style="background:rgba(0,0,0,0.82); border:1px solid rgba(212,175,55,0.25); margin-top:1.5rem; padding:1.5rem;">
+          <h3>Leave a Review</h3>
+          <p style="font-size:0.82rem; letter-spacing:1px; opacity:0.7; text-align:center; margin-bottom:1rem;">
+            Submit your review — it will appear once approved.
+          </p>
+          <div class="star-row" id="star-row">
+            <button class="star-btn" data-val="1" onclick="setReviewStars(1)">★</button>
+            <button class="star-btn" data-val="2" onclick="setReviewStars(2)">★</button>
+            <button class="star-btn" data-val="3" onclick="setReviewStars(3)">★</button>
+            <button class="star-btn" data-val="4" onclick="setReviewStars(4)">★</button>
+            <button class="star-btn" data-val="5" onclick="setReviewStars(5)">★</button>
+          </div>
+          <textarea id="review-text" placeholder="Share your experience with IronClad Fitness..." style="width:100%; min-height:90px; margin-bottom:0.75rem;"></textarea>
+          <button class="action-btn" style="width:100%;" onclick="submitReview()">Submit Review</button>
+          <p class="review-status" id="review-status-msg"></p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Sign Up CTA -->
+  <section id="feedback" style="display:none;">
+    <div class="section-inner">
+      <div class="hero-content">
+        <p style="font-size:0.85rem; letter-spacing:4px; color:var(--stone); text-transform:uppercase; margin-bottom:0.5rem;">Start Your Transformation</p>
+        <h1 style="font-size:clamp(2.5rem,7vw,5.5rem); letter-spacing:4px; color:var(--gold); line-height:1; margin-bottom:1.25rem;">READY TO<br>GO IRONCLAD?</h1>
+        <p style="font-size:1rem; letter-spacing:2px; color:var(--stone); text-transform:uppercase; margin-bottom:0.5rem; max-width:520px;">
+          Choose a plan, commit to the process, and let Nicholas Williams guide you to the best version of yourself.
+        </p>
+        <div style="display:flex; gap:1rem; flex-wrap:wrap; justify-content:center; margin-top:2rem;">
+          <a class="hero-btn" href="#pricing" onclick="openAuthModal('signup'); return false;" style="font-size:0.95rem; padding:1.1rem 2.5rem; letter-spacing:3px;">
+            Sign Up Now
+          </a>
+          <a class="hero-btn" href="#pricing" style="font-size:0.95rem; padding:1.1rem 2.5rem; letter-spacing:3px; background:transparent; border:2px solid var(--gold); color:var(--gold);">
+            View Plans
+          </a>
+        </div>
+        <p style="margin-top:2.5rem; font-size:0.75rem; letter-spacing:2px; opacity:0.45; text-transform:uppercase;">
+          Workout Plans &middot; Meal Plans &middot; Full Bundle
+        </p>
+      </div>
+    </div>
+  </section>
+
+<!-- Join Now section removed — onboarding modal handles this flow -->
+
+</main>
+
+<!-- ── Onboarding Modal (shown after Lynk payment) ── -->
+<div class="onboarding-overlay" id="onboardingOverlay">
+  <div class="onboarding-modal" role="dialog" aria-modal="true" aria-label="Complete Your Profile">
+    <button class="onboarding-close" onclick="closeOnboardingModal()" aria-label="Close">&times;</button>
+    <h2>Complete Your Profile</h2>
+    <p class="sub">One last step — tell us about yourself so we can tailor your plan.</p>
+    <form id="onboardingForm" style="border:none; background:transparent; padding:0; max-width:100%;">
+      <div class="form-row">
+        <div>
+          <label for="ob-name">Full Name</label>
+          <input id="ob-name" type="text" placeholder="Your name" autocomplete="name">
+        </div>
+        <div>
+          <label for="ob-planType">Plan Type</label>
+          <select id="ob-planType">
+            <option value="">Select plan</option>
+            <option value="workout">Workout Plan</option>
+            <option value="meal">Meal Plan</option>
+            <option value="bundle">Full Bundle</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div>
+          <label for="ob-bodyType">Body Type</label>
+          <input id="ob-bodyType" type="text" placeholder="Ectomorph, mesomorph, endomorph">
+        </div>
+        <div>
+          <label for="ob-weight">Weight (kg)</label>
+          <input id="ob-weight" type="number" placeholder="e.g. 75">
+        </div>
+      </div>
+      <label for="ob-injuries">Injuries (if any)</label>
+      <input id="ob-injuries" type="text" placeholder="List any injuries or none">
+      <label for="ob-healthProblems">Health History</label>
+      <textarea id="ob-healthProblems" placeholder="Any health conditions we should know about?" style="min-height:70px;"></textarea>
+      <label for="ob-lastTraining">Last Time You Trained</label>
+      <input id="ob-lastTraining" type="text" placeholder="e.g. last week, 3 months ago">
+      <label for="ob-badExperience">Past Gym Experience</label>
+      <textarea id="ob-badExperience" placeholder="Any bad experiences at the gym?" style="min-height:70px;"></textarea>
+      <label for="ob-goals">Your Goals</label>
+      <textarea id="ob-goals" placeholder="Fat loss, muscle gain, strength, conditioning, etc." style="min-height:80px;"></textarea>
+      <button type="button" class="auth-submit" style="margin-top:1.25rem;" onclick="saveOnboardingProfile()">Save &amp; Get Started</button>
+      <p class="onboarding-msg" id="onboardingMsg"></p>
+    </form>
+  </div>
+</div>
+
+<!-- ── Auth Modal ── -->
+<div class="auth-overlay" id="authOverlay">
+  <div class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <button class="auth-close" onclick="closeAuthModal()" aria-label="Close">&times;</button>
+    <h2 id="authModalTitle">Welcome Back</h2>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tabLogin" onclick="switchTab('login')">Login</button>
+      <button class="auth-tab" id="tabSignup" onclick="switchTab('signup')">Sign Up</button>
+    </div>
+
+    <!-- Login form -->
+    <div id="loginForm">
+      <div class="auth-field">
+        <label for="loginEmail">Email Address</label>
+        <input type="email" id="loginEmail" placeholder="you@example.com" autocomplete="email">
+      </div>
+      <div class="auth-field">
+        <label for="loginPassword">Password</label>
+        <input type="password" id="loginPassword" placeholder="Your password" autocomplete="current-password">
+      </div>
+      <button class="auth-submit" onclick="handleEmailLogin()">Login</button>
+      <div class="auth-divider">or</div>
+      <button class="google-btn" onclick="handleGoogleLogin()">
+        <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+          <path fill="#FFC107" d="M43.6 20H24v8h11.3C33.6 32.6 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34.1 6.5 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20c11 0 19.7-8 19.7-20 0-1.3-.1-2.7-.1-4z"/>
+          <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.5 16 19 12 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7C34.1 6.5 29.3 4 24 4 16.1 4 9.3 8.3 6.3 14.7z"/>
+          <path fill="#4CAF50" d="M24 44c5.2 0 9.9-1.8 13.6-4.7l-6.3-5.2C29.4 35.7 26.8 36 24 36c-5.2 0-9.7-3.3-11.4-8l-6.5 5C9.5 39.8 16.3 44 24 44z"/>
+          <path fill="#1976D2" d="M43.6 20H24v8h11.3c-.9 2.4-2.5 4.4-4.7 5.8l6.3 5.2C40.8 35.5 44 30.2 44 24c0-1.3-.1-2.7-.4-4z"/>
+        </svg>
+        Continue with Google
+      </button>
+      <p class="auth-msg" id="loginMsg"></p>
+    </div>
+
+    <!-- Sign Up form -->
+    <div id="signupForm" style="display:none">
+      <div class="auth-field">
+        <label for="signupEmail">Email Address</label>
+        <input type="email" id="signupEmail" placeholder="you@example.com" autocomplete="email">
+      </div>
+      <div class="auth-field">
+        <label for="signupPassword">Create Password</label>
+        <input type="password" id="signupPassword" placeholder="Min. 6 characters" autocomplete="new-password">
+      </div>
+      <button class="auth-submit" onclick="handleEmailSignup()">Create Account</button>
+      <div class="auth-divider">or</div>
+      <button class="google-btn" onclick="handleGoogleLogin()">
+        <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+          <path fill="#FFC107" d="M43.6 20H24v8h11.3C33.6 32.6 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34.1 6.5 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20c11 0 19.7-8 19.7-20 0-1.3-.1-2.7-.1-4z"/>
+          <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.5 16 19 12 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7C34.1 6.5 29.3 4 24 4 16.1 4 9.3 8.3 6.3 14.7z"/>
+          <path fill="#4CAF50" d="M24 44c5.2 0 9.9-1.8 13.6-4.7l-6.3-5.2C29.4 35.7 26.8 36 24 36c-5.2 0-9.7-3.3-11.4-8l-6.5 5C9.5 39.8 16.3 44 24 44z"/>
+          <path fill="#1976D2" d="M43.6 20H24v8h11.3c-.9 2.4-2.5 4.4-4.7 5.8l6.3 5.2C40.8 35.5 44 30.2 44 24c0-1.3-.1-2.7-.4-4z"/>
+        </svg>
+        Continue with Google
+      </button>
+      <p class="auth-msg" id="signupMsg"></p>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>© 2026 IronClad Fitness | Nicholas Williams</p>
+</footer>
+
+<!-- Firebase Auth + Firestore -->
+<script type="module">
+  // ── ALL imports must be at the top of a module script ──────────
+  import { initializeApp }
+    from "https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js";
+  import {
+    getAuth,
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword,
+    signInWithPopup,
+    GoogleAuthProvider,
+    onAuthStateChanged,
+    signOut
+  } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js";
+  import {
+    getFirestore,
+    doc,
+    setDoc,
+    getDoc,
+    updateDoc,
+    collection,
+    collectionGroup,
+    addDoc,
+    query,
+    where,
+    orderBy,
+    getDocs,
+    deleteDoc,
+    serverTimestamp,
+    onSnapshot
+  } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
+  import { getMessaging, getToken, onMessage }
+    from "https://www.gstatic.com/firebasejs/12.14.0/firebase-messaging.js";
+
+  // ── Firebase config ───────────────────────────────────────────
+  const firebaseConfig = {
+    apiKey:            "AIzaSyDT8VadPvwFZCAMGL0i73wkuMxPIQJCbKM",
+    authDomain:        "ironclad-fitness-8b32c.firebaseapp.com",
+    projectId:         "ironclad-fitness-8b32c",
+    storageBucket:     "ironclad-fitness-8b32c.firebasestorage.app",
+    messagingSenderId: "24329016900",
+    appId:             "1:24329016900:web:90487d14da95b052a7ce11"
+  };
+
+  const app      = initializeApp(firebaseConfig);
+  const auth     = getAuth(app);
+  const db       = getFirestore(app);
+  const provider = new GoogleAuthProvider();
+
+  // Messaging initialised separately — fails gracefully if SW not set up
+  let messaging = null;
+  try { messaging = getMessaging(app); } catch (_) {}
+
+  const VAPID_KEY = 'BCfON6a5DUAdWTb9mq8xXQ9JCk1P_GilrPy60VyF95mSTs2UCVg573KqZMFxvW2l4SF1qcSDeWGywyRGug4shKA';
+
+  // Expose to non-module scripts
+  window._db   = db;
+  window._auth = auth;
+
+  // ── Firestore structure ───────────────────────────────────────
+  // /users/{uid}                         role, name, email, planType, bodyType,
+  //                                      weight, injuries, healthProblems,
+  //                                      lastTraining, badExperience, goals,
+  //                                      onboardingComplete, createdAt
+  // /users/{uid}/workoutHistory/{docId}  date, dayLabel, status, completedAt
+  // /users/{uid}/feedback/{docId}        sessionDate, rating, comment, submittedAt
+  // /reviews/{uid}                       name, text, rating, status, submittedAt, uid
+  // /payments/{uid}                      status, plan, onboardingComplete
+  // /notificationQueue/{docId}           targetUid, senderUid, title, body, sentAt, status
+
+  // ── Helpers ───────────────────────────────────────────────────
+  function showMsg(el, text, type) {
+    el.textContent = text;
+    el.className   = `auth-msg ${type}`;
+  }
+
+  function friendlyError(code) {
+    const map = {
+      'auth/user-not-found':         'No account found with that email.',
+      'auth/wrong-password':         'Incorrect password. Try again.',
+      'auth/invalid-credential':     'Email or password is incorrect.',
+      'auth/email-already-in-use':   'An account with that email already exists.',
+      'auth/invalid-email':          'Please enter a valid email address.',
+      'auth/weak-password':          'Password must be at least 6 characters.',
+      'auth/popup-closed-by-user':   'Google sign-in was cancelled.',
+      'auth/network-request-failed': 'Network error. Check your connection.',
+    };
+    return map[code] || 'Something went wrong. Please try again.';
+  }
+
+  // ── Firestore profile helpers ─────────────────────────────────
+  async function createClientProfile(uid, profileData) {
+    await setDoc(doc(db, 'users', uid), {
+      role:               'client',
+      name:               profileData.name            || '',
+      email:              profileData.email           || '',
+      planType:           profileData.planType        || '',
+      bodyType:           profileData.bodyType        || '',
+      weight:             profileData.weight          || '',
+      injuries:           profileData.injuries        || '',
+      healthProblems:     profileData.healthProblems  || '',
+      lastTraining:       profileData.lastTraining    || '',
+      badExperience:      profileData.badExperience   || '',
+      goals:              profileData.goals           || '',
+      onboardingComplete: false,
+      createdAt:          serverTimestamp(),
+    });
+  }
+
+  async function getClientProfile(uid) {
+    const snap = await getDoc(doc(db, 'users', uid));
+    return snap.exists() ? snap.data() : null;
+  }
+
+  // ── Workout logging ───────────────────────────────────────────
+  window.logWorkout = async (uid, dayLabel, status) => {
+    const date  = new Date().toISOString().split('T')[0];
+    const docId = date + '_' + dayLabel.replace(/\s+/g, '-').toLowerCase();
+    await setDoc(doc(db, 'users', uid, 'workoutHistory', docId), {
+      date, dayLabel, status, completedAt: serverTimestamp(),
+    });
+  };
+
+  window.clearWorkoutHistory = async (uid, name) => {
+    if (!confirm('Delete ALL workout history for ' + name + '? This cannot be undone.')) return;
+    const snap = await getDocs(collection(db, 'users', uid, 'workoutHistory'));
+    for (const d of snap.docs) await deleteDoc(d.ref);
+    alert('Cleared ' + snap.size + ' entries for ' + name + '.');
+    window.showClientList({ preventDefault: () => {} });
+  };
+
+  // Note: review approval is handled directly in Firebase console, not on the frontend
+
+  window.viewClientHistory = async (uid, name) => {
+    try {
+      const snap = await getDocs(query(
+        collection(db, 'users', uid, 'workoutHistory'),
+        orderBy('completedAt', 'desc')
+      ));
+      const stars = n => '★'.repeat(n) + '☆'.repeat(5 - n);
+      const rows = snap.empty
+        ? '<tr><td colspan="4" style="opacity:0.5;text-align:center;">No history yet.</td></tr>'
+        : snap.docs.map(d => {
+            const e = d.data();
+            const statusColor = e.status === 'completed' ? '#6bffb8' : e.status === 'missed' ? '#ff6b6b' : 'var(--yellow)';
+            return `<tr>
+              <td>${e.date || '—'}</td>
+              <td>${e.exercise || e.dayLabel || '—'}</td>
+              <td style="color:${statusColor};text-transform:uppercase;font-size:0.78rem;">${e.status || '—'}</td>
+              <td>${e.sets ?? '—'} sets / ${e.reps ?? '—'} reps${e.weight ? ' @ ' + e.weight + 'kg' : ''}</td>
+            </tr>`;
+          }).join('');
+      renderDetailPanel(`
+        <div class="detail-panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:0.5rem;">
+            <h4>${name}'s Workout History</h4>
+            <button onclick="clearWorkoutHistory('${uid}','${name}')" style="background:rgba(255,107,107,0.15);color:#ff6b6b;border:1px solid rgba(255,107,107,0.35);border-radius:6px;padding:0.25rem 0.75rem;font-size:0.75rem;cursor:pointer;letter-spacing:1px;">Clear History</button>
+          </div>
+          <table>
+            <thead><tr><th>Date</th><th>Session</th><th>Status</th><th>Details</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>`);
+    } catch(err) {
+      console.error('Client history error:', err);
+      renderDetailPanel('<div class="detail-panel"><div class="empty">Could not load history.</div></div>');
+    }
+  };
+
+  // ── Feedback saving ───────────────────────────────────────────
+  window.saveFeedback = async (uid, sessionDate, rating, comment) => {
+    await addDoc(collection(db, 'users', uid, 'feedback'), {
+      sessionDate,
+      rating:      Number(rating),
+      comment,
+      submittedAt: serverTimestamp(),
+    });
+  };
+
+  // ── Workout history fetch ─────────────────────────────────────
+  window.getWorkoutHistory = async (uid) => {
+    const snap = await getDocs(query(
+      collection(db, 'users', uid, 'workoutHistory'),
+      orderBy('completedAt', 'desc')
+    ));
+    return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  };
+
+  // ── Workout week tracking ─────────────────────────────────────
+  const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'];
+
+  function getWeekStart(d) {
+    const day = d.getDay();
+    const diff = (day === 0) ? -6 : 1 - day;
+    const mon = new Date(d);
+    mon.setDate(d.getDate() + diff);
+    return mon.toISOString().split('T')[0];
+  }
+  function getWeekEnd(d) {
+    const start = new Date(getWeekStart(d));
+    start.setDate(start.getDate() + 4);
+    return start.toISOString().split('T')[0];
+  }
+  function fmt(dateStr) {
+    return new Date(dateStr + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  }
+
+  window.loadWeekTracking = async (uid) => {
+    const today     = new Date();
+    const weekStart = getWeekStart(today);
+    const weekEnd   = getWeekEnd(today);
+
+    const el = document.getElementById('splits-date');
+    if (el) el.textContent = `Week of ${fmt(weekStart)} – ${fmt(weekEnd)}`;
+
+    const snap = await getDocs(query(
+      collection(db, 'users', uid, 'workoutHistory'),
+      where('date', '>=', weekStart),
+      where('date', '<=', weekEnd)
+    ));
+
+    const statusMap = {};
+    snap.docs.forEach(d => {
+      const data   = d.data();
+      const dayKey = data.dayLabel?.split('–')[0].trim().toLowerCase();
+      if (dayKey) statusMap[dayKey] = { status: data.status, docId: d.id };
+    });
+
+    let completedCount = 0;
+    DAYS.forEach(day => {
+      const entry  = statusMap[day] || null;
+      const status = entry?.status || null;
+      if (status === 'completed') completedCount++;
+      renderWorkoutCard(day, status, uid);
+    });
+    updateWeekProgress(completedCount);
+  };
+
+  function updateWeekProgress(count) {
+    const bar = document.getElementById('week-progress-bar');
+    const lbl = document.getElementById('week-progress-label');
+    if (bar) bar.style.width = `${(count / 5) * 100}%`;
+    if (lbl) lbl.textContent = `${count}/5`;
+  }
+
+  function renderWorkoutCard(day, status, uid) {
+    const card   = document.getElementById('wcard-' + day);
+    const bar    = document.getElementById('wbar-' + day);
+    const actDiv = document.getElementById('wactions-' + day);
+    if (!card || !actDiv) return;
+
+    card.classList.remove('wcard-completed', 'wcard-missed', 'wcard-progress');
+    if (status === 'completed') card.classList.add('wcard-completed');
+    else if (status === 'missed')    card.classList.add('wcard-missed');
+    else if (status === 'in-progress') card.classList.add('wcard-progress');
+
+    const label = card.dataset.label || day;
+
+    actDiv.innerHTML = `
+      <button class="btn-complete${status==='completed'?' active':''}"
+        onclick="markWorkout('${day}','${label}','completed','${uid}')">Complete</button>
+      <button class="btn-inprogress${status==='in-progress'?' active':''}"
+        onclick="markWorkout('${day}','${label}','in-progress','${uid}')">In Progress</button>
+      <button class="btn-missed${status==='missed'?' active':''}"
+        onclick="markWorkout('${day}','${label}','missed','${uid}')">Missed</button>
+    `;
+  }
+
+  window.markWorkout = async (day, label, status, uid) => {
+    const days = ['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
+    const todayName = days[new Date().getDay()];
+    if (day !== todayName) {
+      alert('You can only log ' + day.charAt(0).toUpperCase() + day.slice(1) + ' on that day.');
+      return;
+    }
+    await window.logWorkout(uid, label, status);
+    await window.loadWeekTracking(uid);
+  };
+
+  // ── History table ─────────────────────────────────────────────
+  async function loadWorkoutHistory(uid) {
+    try {
+      const entries = await window.getWorkoutHistory(uid);
+      const tbody   = document.getElementById('history-tbody');
+      const table   = document.getElementById('history-table');
+      const empty   = document.getElementById('history-empty-msg');
+      if (!tbody) return;
+      if (empty) empty.style.display = 'none';
+      if (table) table.style.display = 'table';
+      if (!entries.length) {
+        tbody.innerHTML = `<tr><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = entries.slice(0, 10).map(e => `
+        <tr>
+          <td>${e.date || '—'}</td>
+          <td>${e.exercise || e.dayLabel || '—'}</td>
+          <td>${e.sets ?? '—'}</td>
+          <td>${e.reps ?? '—'}</td>
+          <td>${e.weight ? e.weight + ' kg' : '—'}</td>
+          <td>${e.notes || '—'}</td>
+        </tr>`).join('');
+    } catch (err) {
+      console.warn('History load error:', err);
+    }
+  }
+
+  window.toggleHistoryForm = () => {
+    const wrap = document.getElementById('history-log-form-wrap');
+    if (wrap) wrap.style.display = wrap.style.display === 'none' ? 'block' : 'none';
+  };
+
+  window.submitHistoryEntry = async () => {
+    const user = auth.currentUser;
+    const msg  = document.getElementById('hist-msg');
+    if (!user) { msg.textContent = 'Please log in.'; return; }
+    const entry = {
+      date:     document.getElementById('hist-date').value || new Date().toISOString().split('T')[0],
+      exercise: document.getElementById('hist-exercise').value.trim(),
+      sets:     Number(document.getElementById('hist-sets').value)   || null,
+      reps:     Number(document.getElementById('hist-reps').value)   || null,
+      weight:   Number(document.getElementById('hist-weight').value) || null,
+      notes:    document.getElementById('hist-notes').value.trim(),
+    };
+    if (!entry.exercise) { msg.textContent = 'Please enter an exercise name.'; msg.style.color = '#ff6b6b'; return; }
+    try {
+      await addDoc(collection(db, 'users', user.uid, 'workoutHistory'), { ...entry, completedAt: serverTimestamp() });
+      msg.textContent = '✓ Saved!'; msg.style.color = '#6bffb8';
+      ['hist-exercise','hist-sets','hist-reps','hist-weight','hist-notes'].forEach(id => {
+        const el = document.getElementById(id); if (el) el.value = '';
+      });
+      loadWorkoutHistory(user.uid);
+      setTimeout(() => { msg.textContent = ''; }, 2500);
+    } catch (err) {
+      console.error('History save error:', err);
+      msg.textContent = 'Error saving. Please try again.'; msg.style.color = '#ff6b6b';
+    }
+  };
+
+  // ── Reviews ───────────────────────────────────────────────────
+  async function loadApprovedReviews() {
+    try {
+      const snap = await getDocs(query(
+        collection(db, 'reviews'),
+        where('status', '==', 'approved'),
+        orderBy('submittedAt', 'desc')
+      ));
+      const grid = document.getElementById('reviews-grid');
+      if (!grid || snap.empty) return;
+
+      const stars = n => '★'.repeat(n) + '☆'.repeat(5 - n);
+
+      // Take the 6 most recent approved reviews
+      const latest = snap.docs.slice(0, 6);
+
+      // Build the 6 cards — if fewer than 6 approved, pad with static placeholders
+      const staticCards = [
+        { name: 'Marcus T.',  stars: 5, text: 'I lost 18 lbs in 10 weeks without losing muscle. Nicholas builds programs that actually fit your life — not some cookie-cutter plan. Best investment I\'ve made in myself.', date: 'March 2025' },
+        { name: 'Kiesha R.',  stars: 5, text: 'The meal plan was a game changer. Every meal felt doable, the substitutions made it flexible, and I never felt like I was suffering. Down two dress sizes in 2 months.', date: 'January 2025' },
+        { name: 'Devon A.',   stars: 5, text: 'Started as a complete beginner — now 6 months in and I deadlift twice my bodyweight. The splits are perfectly structured and the accountability tracking keeps me honest.', date: 'April 2025' },
+        { name: 'Simone W.',  stars: 5, text: 'I travel constantly for work and thought fitness coaching wouldn\'t work for me. The home option proved me wrong. I train from hotel rooms and have never been in better shape.', date: 'February 2025' },
+        { name: 'Jamal F.',   stars: 5, text: 'The bundle is worth every dollar. Having the workout and nutrition side handled together made the results come faster than I expected. Gained 12 lbs of lean muscle in 3 months.', date: 'May 2025' },
+        { name: 'Natasha B.', stars: 5, text: 'I\'d tried every program online. IronClad is the first one that felt like it was made for me. The check-ins, the structure, the attention to detail — this is what real coaching looks like.', date: 'March 2025' },
+      ];
+
+      const cards = latest.map(d => {
+        const r = d.data();
+        return {
+          name:    r.name || 'Anonymous',
+          stars:   r.rating || 5,
+          text:    r.text || '',
+          date:    r.submittedAt?.toDate?.()?.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) || '',
+          dynamic: true,
+        };
+      });
+
+      // Pad with static cards if fewer than 6 real reviews
+      const padded = [...cards, ...staticCards].slice(0, 6);
+
+      grid.innerHTML = padded.map(r => `
+        <div class="card review-card visible" style="background-image:url('image8.jpg')">
+          <div class="card-overlay"></div>
+          <span class="badge">Verified Client</span>
+          <h3>${r.name}</h3>
+          <div class="stars">${stars(r.stars)}</div>
+          <blockquote>${r.text}</blockquote>
+          <p class="review-date">${r.date}</p>
+        </div>`).join('');
+
+    } catch (_) {
+      // Firestore rules may block unauthenticated reads — static cards stay visible
+    }
+  }
+
+  let _selectedStars = 0;
+  window.setReviewStars = (val) => {
+    _selectedStars = val;
+    document.querySelectorAll('.star-btn').forEach(b => {
+      b.classList.toggle('selected', Number(b.dataset.val) <= val);
+    });
+  };
+
+  window.submitReview = async () => {
+    const user     = auth.currentUser;
+    const statusEl = document.getElementById('review-status-msg');
+    if (!user)          { statusEl.textContent = 'Please log in to submit a review.'; statusEl.className = 'review-status pending'; return; }
+    const text = document.getElementById('review-text').value.trim();
+    if (!text)          { statusEl.textContent = 'Please write your review first.'; statusEl.className = 'review-status pending'; return; }
+    if (!_selectedStars){ statusEl.textContent = 'Please select a star rating.';    statusEl.className = 'review-status pending'; return; }
+    try {
+      const profile = await getClientProfile(user.uid);
+      await setDoc(doc(db, 'reviews', user.uid), {
+        name:        profile?.name || user.displayName || user.email.split('@')[0],
+        text,
+        rating:      _selectedStars,
+        status:      'pending',
+        submittedAt: serverTimestamp(),
+        uid:         user.uid,
+      });
+      document.getElementById('review-text').value = '';
+      _selectedStars = 0;
+      document.querySelectorAll('.star-btn').forEach(b => b.classList.remove('selected'));
+      statusEl.textContent = 'Review submitted! It will appear once approved.';
+      statusEl.className   = 'review-status pending';
+    } catch (err) {
+      console.error('Review submit error:', err);
+      statusEl.textContent = 'Could not submit review. Please try again.';
+      statusEl.className   = 'review-status pending';
+    }
+  };
+
+  // ── Onboarding modal ──────────────────────────────────────────
+  window.openOnboardingModal = (uid) => {
+    window._onboardingUid = uid;
+    document.getElementById('onboardingOverlay').classList.add('open');
+  };
+  window.closeOnboardingModal = () => {
+    document.getElementById('onboardingOverlay').classList.remove('open');
+    document.getElementById('onboardingMsg').textContent = '';
+  };
+  window.saveOnboardingProfile = async () => {
+    const uid = window._onboardingUid || auth.currentUser?.uid;
+    if (!uid) return;
+    const msg = document.getElementById('onboardingMsg');
+    const profileData = {
+      name:               document.getElementById('ob-name').value.trim(),
+      planType:           document.getElementById('ob-planType').value,
+      bodyType:           document.getElementById('ob-bodyType').value.trim(),
+      weight:             document.getElementById('ob-weight').value,
+      injuries:           document.getElementById('ob-injuries').value.trim(),
+      healthProblems:     document.getElementById('ob-healthProblems').value.trim(),
+      lastTraining:       document.getElementById('ob-lastTraining').value.trim(),
+      badExperience:      document.getElementById('ob-badExperience').value.trim(),
+      goals:              document.getElementById('ob-goals').value.trim(),
+      onboardingComplete: true,
+    };
+    try {
+      const userRef = doc(db, 'users', uid);
+      const snap    = await getDoc(userRef);
+      if (snap.exists()) {
+        await updateDoc(userRef, profileData);
+      } else {
+        await setDoc(userRef, { role: 'client', email: auth.currentUser?.email || '', createdAt: serverTimestamp(), ...profileData });
+      }
+      msg.textContent = 'Profile saved! Welcome to IronClad.';
+      msg.className   = 'onboarding-msg success';
+      setTimeout(() => window.closeOnboardingModal(), 1800);
+    } catch (err) {
+      console.error('Onboarding save error:', err);
+      msg.textContent = 'Could not save profile. Please try again.';
+      msg.className   = 'onboarding-msg error';
+    }
+  };
+
+  // ── Auth state change ─────────────────────────────────────────
+  onAuthStateChanged(auth, async (user) => {
+    const actions = document.getElementById('header-actions');
+
+    if (user) {
+      const profile = await getClientProfile(user.uid);
+      const role    = profile?.role || 'client';
+
+      // Update header — for admin show 'Admin', for clients show their name
+      const displayName = role === 'admin'
+        ? (profile?.name || 'Admin')
+        : (profile?.name || user.email?.split('@')[0] || 'Member');
+      actions.innerHTML = `
+        <span id="header-user-name">${displayName}</span>
+        <button class="logout-btn" id="logoutBtn" onclick="window._auth.signOut()">Logout</button>
+      `;
+
+      // Dashboard visibility
+      const loading = document.getElementById('dashboard-loading');
+      const gate    = document.getElementById('dashboard-gate');
+      const content = document.getElementById('dashboard-content');
+      if (loading) loading.style.display = 'none';
+
+      if (role === 'admin') {
+        window._adminProfile = { uid: user.uid, ...profile };
+        if (gate)    gate.style.display    = 'none';
+        if (content) content.style.display = 'block';
+        bindDashboardStats();
+        checkNotifStatus(user.uid);
+      } else {
+        if (gate)    gate.style.display    = 'none';
+        if (content) content.style.display = 'none';
+        // Show payment listener for clients
+        bindPaymentListener(user.uid);
+      }
+
+      // Splits tracking
+      const splitsGate = document.getElementById('splits-gate');
+      if (splitsGate) splitsGate.style.display = 'none';
+      await window.loadWeekTracking(user.uid);
+
+      // Workout history
+      const histWrap = document.getElementById('history-tab-wrap');
+      if (histWrap) { histWrap.style.display = 'block'; loadWorkoutHistory(user.uid); }
+
+      // Review submission
+      const revSection = document.getElementById('review-submit-section');
+      if (revSection) revSection.style.display = 'block';
+
+      // Load approved reviews
+      loadApprovedReviews();
+
+      // Close auth modal
+      if (typeof closeAuthModal === 'function') closeAuthModal();
+
+      // Show onboarding for new sign-ups (profile exists but not yet complete)
+      if (role === 'client' && profile && !profile.onboardingComplete) {
+        // Pre-fill any existing values
+        ['name','planType','bodyType','weight','injuries','healthProblems','lastTraining','badExperience','goals'].forEach(f => {
+          const el = document.getElementById('ob-' + f);
+          if (el && profile[f]) el.value = profile[f];
+        });
+        setTimeout(() => window.openOnboardingModal(user.uid), 600);
+      }
+
+    } else {
+      // Logged out state
+      actions.innerHTML = `
+        <a class="small-btn" href="#pricing" onclick="openAuthModal('signup'); return false;">Join</a>
+        <button class="small-btn" onclick="openAuthModal('login')">Login</button>
+      `;
+
+      // Dashboard
+      showDashboardGate();
+
+      // Splits — show login prompt on each card
+      const splitsGate = document.getElementById('splits-gate');
+      if (splitsGate) splitsGate.style.display = 'none'; // gate hidden; cards show login link instead
+      DAYS.forEach(day => {
+        const card   = document.getElementById('wcard-' + day);
+        const actDiv = document.getElementById('wactions-' + day);
+        if (card)   card.classList.remove('wcard-completed', 'wcard-missed', 'wcard-progress');
+        if (actDiv) actDiv.innerHTML = `
+          <a href="#" onclick="openAuthModal('login'); return false;"
+            style="display:inline-block; margin-top:0.5rem; padding:0.55rem 1.25rem;
+                   background:var(--gold); color:var(--black); border-radius:8px;
+                   font-size:0.78rem; font-weight:700; letter-spacing:1.5px;
+                   text-transform:uppercase; text-decoration:none;">
+            Log In to Track
+          </a>`;
+      });
+
+      // Reset progress bar
+      const bar = document.getElementById('week-progress-bar');
+      const lbl = document.getElementById('week-progress-label');
+      if (bar) bar.style.width = '0%';
+      if (lbl) lbl.textContent = '0/5';
+
+      // History / review sections hidden
+      const histWrap   = document.getElementById('history-tab-wrap');
+      const revSection = document.getElementById('review-submit-section');
+      if (histWrap)   histWrap.style.display   = 'none';
+      if (revSection) revSection.style.display = 'none';
+
+      // Unsubscribe payment listener
+      if (window._paymentUnsub) { window._paymentUnsub(); window._paymentUnsub = null; }
+
+      // Unsubscribe dashboard stat listeners
+      if (window._dashUnsubs) { window._dashUnsubs.forEach(fn => fn()); window._dashUnsubs = []; }
+
+      // Still show approved reviews to visitors
+      loadApprovedReviews();
+    }
+  });
+
+  // ── Email login ───────────────────────────────────────────────
+  window.handleEmailLogin = async () => {
+    const email    = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    const msg      = document.getElementById('loginMsg');
+    msg.className  = 'auth-msg';
+    msg.textContent = '';
+    if (!email || !password) { showMsg(msg, 'Please fill in all fields.', 'error'); return; }
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      showMsg(msg, 'Logged in!', 'success');
+    } catch (err) {
+      showMsg(msg, friendlyError(err.code), 'error');
+    }
+  };
+
+  // ── Email sign-up ─────────────────────────────────────────────
+  window.handleEmailSignup = async () => {
+    const email    = document.getElementById('signupEmail').value.trim();
+    const password = document.getElementById('signupPassword').value;
+    const msg      = document.getElementById('signupMsg');
+    msg.className  = 'auth-msg';
+    msg.textContent = '';
+    if (!email || !password) { showMsg(msg, 'Please fill in all fields.', 'error'); return; }
+    if (password.length < 6)  { showMsg(msg, 'Password must be at least 6 characters.', 'error'); return; }
+    try {
+      const cred = await createUserWithEmailAndPassword(auth, email, password);
+      // Create a minimal profile — onboarding modal fills the rest
+      await createClientProfile(cred.user.uid, { email });
+      showMsg(msg, 'Account created! Setting up your profile…', 'success');
+      // onAuthStateChanged will fire, detect onboardingComplete:false, and open the modal
+    } catch (err) {
+      showMsg(msg, friendlyError(err.code), 'error');
+    }
+  };
+
+  // ── Google sign-in ────────────────────────────────────────────
+  window.handleGoogleLogin = async () => {
+    const loginMsg  = document.getElementById('loginMsg');
+    const signupMsg = document.getElementById('signupMsg');
+    try {
+      const cred    = await signInWithPopup(auth, provider);
+      const profile = await getClientProfile(cred.user.uid);
+      if (!profile) {
+        // First-time Google user — create minimal profile, onboarding fires automatically
+        await createClientProfile(cred.user.uid, {
+          name:  cred.user.displayName || '',
+          email: cred.user.email       || '',
+        });
+      }
+      // onAuthStateChanged handles the rest
+    } catch (err) {
+      const isLogin = document.getElementById('loginForm').style.display !== 'none';
+      showMsg(isLogin ? loginMsg : signupMsg, friendlyError(err.code), 'error');
+    }
+  };
+
+  // ── Enter key submits active auth modal form ──────────────────
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    const overlay = document.getElementById('authOverlay');
+    if (!overlay?.classList.contains('open')) return;
+    const isLogin = document.getElementById('loginForm').style.display !== 'none';
+    isLogin ? window.handleEmailLogin() : window.handleEmailSignup();
+  });
+
+  // ── Dashboard stats (admin only) ──────────────────────────────
+  // Track snapshot unsubscribers so they can be cleaned up on logout
+  window._dashUnsubs = [];
+
+  function bindDashboardStats() {
+    const today = new Date().toISOString().split('T')[0];
+
+    // Unsubscribe any previous listeners before re-binding
+    window._dashUnsubs.forEach(fn => fn());
+    window._dashUnsubs = [];
+
+    // Active clients — load first so _clientCache is ready before snapshot callbacks fire
+    getDocs(query(collection(db, 'users'), where('role', '==', 'client'))).then(snap => {
+      window._clientCache = snap.docs.map(d => ({ uid: d.id, ...d.data() }));
+      const el = document.getElementById('stat-active-clients');
+      if (el) el.textContent = snap.size;
+      const upd = document.getElementById('dashboard-updated');
+      if (upd) upd.textContent = 'Updated ' + new Date().toLocaleTimeString();
+
+      // Bind live listeners AFTER client cache is ready so getName() works immediately
+      bindWorkoutSnapshots(today);
+    });
+  }
+
+  function bindWorkoutSnapshots(today) {
+    // Completed workouts today — LIVE via onSnapshot
+    const unsubCompleted = onSnapshot(
+      query(
+        collectionGroup(db, 'workoutHistory'),
+        where('date',   '==', today),
+        where('status', '==', 'completed')
+      ),
+      snap => {
+        // Extract uid from doc path: users/{uid}/workoutHistory/{entry}
+        window._completedCache = snap.docs.map(d => ({
+          ...d.data(),
+          uid: d.ref.parent.parent.id
+        }));
+        const el = document.getElementById('stat-completed-today');
+        if (el) el.textContent = snap.size;
+        const upd = document.getElementById('dashboard-updated');
+        if (upd) upd.textContent = 'Updated ' + new Date().toLocaleTimeString();
+      },
+      err => console.error('Completed snapshot error:', err)
+    );
+    window._dashUnsubs.push(unsubCompleted);
+
+    // Missed workouts today — LIVE via onSnapshot
+    const unsubMissed = onSnapshot(
+      query(
+        collectionGroup(db, 'workoutHistory'),
+        where('date',   '==', today),
+        where('status', '==', 'missed')
+      ),
+      snap => {
+        // Extract uid from doc path: users/{uid}/workoutHistory/{entry}
+        window._missedCache = snap.docs.map(d => ({
+          ...d.data(),
+          uid: d.ref.parent.parent.id
+        }));
+        const el = document.getElementById('stat-missed-today');
+        if (el) el.textContent = snap.size;
+        const upd = document.getElementById('dashboard-updated');
+        if (upd) upd.textContent = 'Updated ' + new Date().toLocaleTimeString();
+      },
+      err => console.error('Missed snapshot error:', err)
+    );
+    window._dashUnsubs.push(unsubMissed);
+
+    // Reviews submitted (all, for admin read-only view) — LIVE via onSnapshot
+    const unsubReviews = onSnapshot(
+      collection(db, 'reviews'),
+      snap => {
+        window._reviewsCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        const el = document.getElementById('stat-feedback-today');
+        if (el) el.textContent = snap.size;
+        const upd = document.getElementById('dashboard-updated');
+        if (upd) upd.textContent = 'Updated ' + new Date().toLocaleTimeString();
+      },
+      err => console.error('Reviews snapshot error:', err)
+    );
+    window._dashUnsubs.push(unsubReviews);
+  }  // end bindWorkoutSnapshots
+
+  function showDashboardGate() {
+    const loading = document.getElementById('dashboard-loading');
+    const gate    = document.getElementById('dashboard-gate');
+    const content = document.getElementById('dashboard-content');
+    if (loading) loading.style.display = 'none';
+    if (gate)    gate.style.display    = 'block';
+    if (content) content.style.display = 'none';
+  }
+
+  // ── Lynk payment listener ─────────────────────────────────────
+  window._paymentUnsub = null;
+  function bindPaymentListener(uid) {
+    if (window._paymentUnsub) window._paymentUnsub();
+    window._paymentUnsub = onSnapshot(doc(db, 'payments', uid), (snap) => {
+      if (snap.exists()) updateLynkPaymentUI(snap.data(), uid);
+    });
+  }
+
+  function updateLynkPaymentUI(data, uid) {
+    const { status, plan, onboardingComplete } = data;
+    ['workout', 'meal', 'bundle'].forEach(p => {
+      const isPaid = status === 'paid' && (plan === p || plan === 'bundle');
+      document.querySelectorAll(`.lynk-btn[onclick*="'${p}'"]`).forEach(btn => {
+        if (isPaid) {
+          btn.textContent = '✓ Paid';
+          btn.disabled = true;
+          const note = btn.nextElementSibling;
+          if (note) note.innerHTML = '<span class="payment-badge paid">Payment Confirmed</span>';
+        }
+      });
+    });
+    if (status === 'paid' && !onboardingComplete) {
+      const planSel = document.getElementById('ob-planType');
+      if (planSel && plan) planSel.value = plan;
+      window.openOnboardingModal(uid);
+    }
+  }
+
+  // ── Push notifications (FCM) ──────────────────────────────────
+  window.requestNotificationPermission = async () => {
+    if (!messaging) return;
+    try {
+      const permission = await Notification.requestPermission();
+      if (permission !== 'granted') { updateNotifBtn('denied'); return; }
+      const token = await getToken(messaging, {
+        vapidKey: VAPID_KEY,
+        serviceWorkerRegistration: await navigator.serviceWorker.register('/firebase-messaging-sw.js')
+      });
+      if (token && auth.currentUser) {
+        await updateDoc(doc(db, 'users', auth.currentUser.uid), {
+          fcmToken: token, notifEnabled: true, tokenUpdatedAt: serverTimestamp()
+        });
+        updateNotifBtn('enabled');
+      }
+    } catch (err) {
+      console.error('FCM error:', err);
+      updateNotifBtn('error');
+    }
+  };
+
+  window.disableNotifications = async () => {
+    if (!auth.currentUser) return;
+    await updateDoc(doc(db, 'users', auth.currentUser.uid), { fcmToken: null, notifEnabled: false });
+    updateNotifBtn('disabled');
+  };
+
+  if (messaging) {
+    onMessage(messaging, (payload) => {
+      const { title, body } = payload.notification || {};
+      showInAppNotif(title || 'IronClad Fitness', body || '');
+    });
+  }
+
+  window.showInAppNotif = (title, body) => {
+    const toast = document.getElementById('fcm-toast');
+    if (!toast) return;
+    toast.innerHTML = `
+      <div class="fcm-toast-inner">
+        <strong>${title}</strong>
+        <p>${body}</p>
+        <button onclick="document.getElementById('fcm-toast').classList.remove('show')">&times;</button>
+      </div>`;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 6000);
+  };
+
+  async function checkNotifStatus(uid) {
+    const profile = await getDoc(doc(db, 'users', uid));
+    updateNotifBtn(profile.data()?.notifEnabled ? 'enabled' : 'disabled');
+  }
+
+  function updateNotifBtn(state) {
+    const btn = document.getElementById('notif-toggle-btn');
+    if (!btn) return;
+    const states = {
+      enabled:  { text: '🔔 Notifications On',    cls: 'notif-on'  },
+      disabled: { text: '🔕 Enable Notifications', cls: 'notif-off' },
+      denied:   { text: '🚫 Permission Denied',    cls: 'notif-off' },
+      error:    { text: '⚠ Retry Notifications',  cls: 'notif-off' },
+    };
+    const s = states[state] || states.disabled;
+    btn.textContent = s.text;
+    btn.className   = `notif-btn ${s.cls}`;
+    btn.onclick     = state === 'enabled'
+      ? () => window.disableNotifications()
+      : () => window.requestNotificationPermission();
+  }
+
+  window.sendPushToClient = async (targetUid, title, body) => {
+    if (!auth.currentUser) return;
+    await addDoc(collection(db, 'notificationQueue'), {
+      targetUid, senderUid: auth.currentUser.uid, title, body,
+      sentAt: serverTimestamp(), status: 'pending'
+    });
+  };
+
+  // ── Dashboard detail panels ───────────────────────────────────
+  function renderDetailPanel(html) {
+    const panel = document.getElementById('dashboard-detail');
+    if (!panel) return;
+    panel.innerHTML = html;
+    panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  window.showClientList = (e) => {
+    e.preventDefault();
+    const clients = window._clientCache || [];
+    if (!clients.length) { renderDetailPanel('<div class="detail-panel"><div class="empty">No clients yet.</div></div>'); return; }
+    const rows = clients.map(c => `
+      <tr>
+        <td><a href="#" onclick="viewClientHistory('${c.uid}','${c.name || c.email}');return false;" style="color:var(--yellow);text-decoration:underline;cursor:pointer;">${c.name || '—'}</a></td>
+        <td>${c.email    || '—'}</td>
+        <td>${c.planType || '—'}</td>
+        <td>${c.goals    ? (c.goals.length > 50 ? c.goals.substring(0,50)+'…' : c.goals) : '—'}</td>
+        <td>${c.weight   ? c.weight + ' kg' : '—'}</td>
+        <td><button onclick="clearWorkoutHistory('${c.uid}','${c.name || c.email}')" style="background:rgba(255,107,107,0.15);color:#ff6b6b;border:1px solid rgba(255,107,107,0.35);border-radius:6px;padding:0.25rem 0.6rem;font-size:0.75rem;cursor:pointer;letter-spacing:1px;">Clear</button></td>
+      </tr>`).join('');
+    renderDetailPanel(`
+      <div class="detail-panel">
+        <h4>All Active Clients — click a name to view their workout history</h4>
+        <table>
+          <thead><tr><th>Name</th><th>Email</th><th>Plan</th><th>Goals</th><th>Weight</th><th></th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>`);
+  };
+
+  window.showCompletedList = async (e) => {
+    e.preventDefault();
+    const items   = window._completedCache || [];
+    const clients = window._clientCache    || [];
+    if (!items.length) { renderDetailPanel('<div class="detail-panel"><div class="empty">No completions logged today.</div></div>'); return; }
+    const getName = async uid => {
+      const c = clients.find(c => c.uid === uid);
+      if (c) return c.name || c.email || uid;
+      try {
+        const snap = await getDoc(doc(db, 'users', uid));
+        if (snap.exists()) return snap.data().name || snap.data().email || uid;
+      } catch (_) {}
+      return uid;
+    };
+    const rows = (await Promise.all(items.map(async w => `
+      <tr>
+        <td>${await getName(w.uid)}</td>
+        <td>${w.dayLabel || '—'}</td>
+        <td><span class="status-pill status-completed">Completed</span></td>
+        <td>${w.date || '—'}</td>
+      </tr>`))).join('');
+    renderDetailPanel(`
+      <div class="detail-panel">
+        <h4>Completed Workouts Today</h4>
+        <table>
+          <thead><tr><th>Client</th><th>Session</th><th>Status</th><th>Date</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>`);
+  };
+
+  window.showMissedList = async (e) => {
+    e.preventDefault();
+    const items   = window._missedCache || [];
+    const clients = window._clientCache || [];
+    if (!items.length) { renderDetailPanel('<div class="detail-panel"><div class="empty">No missed workouts today.</div></div>'); return; }
+    const getName = async uid => {
+      const c = clients.find(c => c.uid === uid);
+      if (c) return c.name || c.email || uid;
+      try {
+        const snap = await getDoc(doc(db, 'users', uid));
+        if (snap.exists()) return snap.data().name || snap.data().email || uid;
+      } catch (_) {}
+      return uid;
+    };
+    const rows = (await Promise.all(items.map(async w => `
+      <tr>
+        <td>${await getName(w.uid)}</td>
+        <td>${w.dayLabel || '—'}</td>
+        <td><span class="status-pill status-missed">Missed</span></td>
+        <td>${w.date || '—'}</td>
+      </tr>`))).join('');
+    renderDetailPanel(`
+      <div class="detail-panel">
+        <h4>Missed Workouts Today</h4>
+        <table>
+          <thead><tr><th>Client</th><th>Session</th><th>Status</th><th>Date</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>`);
+  };
+
+  window.showFeedbackList = (e) => {
+    e.preventDefault();
+    window.showReviewsList();
+  };
+
+  window.showReviewsList = async () => {
+    const stars = n => '★'.repeat(n) + '☆'.repeat(5 - n);
+    try {
+      const snap = await getDocs(collection(db, 'reviews'));
+      const reviewRows = snap.empty
+        ? '<tr><td colspan="5" style="opacity:0.5;text-align:center;padding:1.5rem;">No reviews submitted yet.</td></tr>'
+        : snap.docs.map(d => {
+            const r = d.data();
+            const statusColor = r.status === 'approved' ? '#6bffb8' : 'var(--yellow)';
+            const date = r.submittedAt?.toDate?.()?.toLocaleDateString('en-US', {
+              year: 'numeric', month: 'short', day: 'numeric'
+            }) || '—';
+            return `<tr>
+              <td>${r.name || '—'}</td>
+              <td style="color:var(--yellow)">${stars(r.rating || 0)}</td>
+              <td>${r.text || '—'}</td>
+              <td>${date}</td>
+              <td><span class="status-pill" style="background:${r.status === 'approved' ? 'rgba(107,255,184,0.15)' : 'rgba(252,240,68,0.15)'}; color:${statusColor};">${r.status || 'pending'}</span></td>
+            </tr>`;
+          }).join('');
+
+      renderDetailPanel(`
+        <div class="detail-panel">
+          <h4>All Reviews — approve or delete via Firebase console</h4>
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Rating</th>
+                <th>Review</th>
+                <th>Date</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>${reviewRows}</tbody>
+          </table>
+        </div>`);
+    } catch(err) {
+      console.error('Reviews load error:', err);
+      renderDetailPanel('<div class="detail-panel"><div class="empty">Could not load reviews.</div></div>');
+    }
+  };
+
+</script>
+
+<!-- UI helpers, pricing toggle, scroll behaviour (plain script — no module) -->
+<script>
+  // ── Auth modal ────────────────────────────────────────────────
+  function openAuthModal(tab) {
+    tab = tab || 'login';
+    document.getElementById('authOverlay').classList.add('open');
+    switchTab(tab);
+    setTimeout(function() {
+      var field = tab === 'login'
+        ? document.getElementById('loginEmail')
+        : document.getElementById('signupEmail');
+      if (field) field.focus();
+    }, 50);
+  }
+
+  function closeAuthModal() {
+    document.getElementById('authOverlay').classList.remove('open');
+    clearAuthMsgs();
+  }
+
+  function clearAuthMsgs() {
+    ['loginMsg', 'signupMsg'].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) { el.textContent = ''; el.className = 'auth-msg'; }
+    });
+  }
+
+  // Close modal when clicking the dark overlay behind it
+  document.getElementById('authOverlay').addEventListener('click', function(e) {
+    if (e.target === document.getElementById('authOverlay')) closeAuthModal();
+  });
+
+  // Onboarding modal close on overlay click
+  document.getElementById('onboardingOverlay').addEventListener('click', function(e) {
+    if (e.target === document.getElementById('onboardingOverlay')) {
+      if (typeof window.closeOnboardingModal === 'function') window.closeOnboardingModal();
+    }
+  });
+
+  // ── Tab switching (login / sign up) ──────────────────────────
+  function switchTab(tab) {
+    var isLogin = tab === 'login';
+    document.getElementById('loginForm').style.display  = isLogin ? 'block' : 'none';
+    document.getElementById('signupForm').style.display = isLogin ? 'none'  : 'block';
+    document.getElementById('tabLogin').classList.toggle('active',  isLogin);
+    document.getElementById('tabSignup').classList.toggle('active', !isLogin);
+    document.getElementById('authModalTitle').textContent = isLogin ? 'Welcome Back' : 'Create Account';
+    clearAuthMsgs();
+  }
+
+  // ── Require auth before entering dashboard ────────────────────
+  function requireAuth(e) {
+    // If logout button exists, user is already logged in — allow navigation
+    if (document.getElementById('logoutBtn')) return;
+    e.preventDefault();
+    openAuthModal('login');
+  }
+
+  // ── Pricing currency toggle ───────────────────────────────────
+  var PRICES = {
+    usd: { workout: '$250',     meal: '$150',     bundle: '$350',     savings: 'Save $50 USD'   },
+    jmd: { workout: 'J$38,500', meal: 'J$23,100', bundle: 'J$53,900', savings: 'Save J$7,700'  }
+  };
+
+  var LYNK_LINKS = {
+    workout: { /* usd: 'https://lynk.com/YOUR_WORKOUT_USD_LINK', */ jmd: 'https://abr.ge/yoeyzz' },
+    meal:    { /* usd: 'https://lynk.com/YOUR_MEAL_USD_LINK',    */ jmd: 'https://abr.ge/yoeyzz' },
+    bundle:  { /* usd: 'https://lynk.com/YOUR_BUNDLE_USD_LINK',  */ jmd: 'https://abr.ge/yoeyzz' }
+  };
+
+  var activeCurrency = 'jmd';
+
+  function setCurrency(currency) {
+    activeCurrency = currency;
+    document.getElementById('btn-usd').classList.toggle('active', currency === 'usd');
+    document.getElementById('btn-jmd').classList.toggle('active', currency === 'jmd');
+    var p = PRICES[currency];
+    var label = currency.toUpperCase();
+    document.getElementById('price-workout').textContent       = p.workout;
+    document.getElementById('price-workout-label').textContent = label;
+    document.getElementById('price-meal').textContent          = p.meal;
+    document.getElementById('price-meal-label').textContent    = label;
+    document.getElementById('price-bundle').textContent        = p.bundle;
+    document.getElementById('price-bundle-label').textContent  = label;
+    document.getElementById('price-savings').textContent       = p.savings;
+  }
+
+  // Expose globally so onclick attributes work
+  window.setCurrency = setCurrency;
+
+  // ── Lynk payment checkout ─────────────────────────────────────
+  window.initLynkPayment = function(plan) {
+    var user = window._auth && window._auth.currentUser;
+    if (!user) { openAuthModal('signup'); return; }
+    var link = LYNK_LINKS[plan] && LYNK_LINKS[plan][activeCurrency];
+    if (!link || link.indexOf('YOUR_') !== -1) {
+      alert('Lynk checkout not configured yet. Add your Lynk payment links.');
+      return;
+    }
+    var url = link;
+    url += (url.indexOf('?') !== -1 ? '&' : '?') + 'client_ref=' + encodeURIComponent(user.uid);
+    url += '&plan=' + encodeURIComponent(plan);
+    if (user.email) url += '&email=' + encodeURIComponent(user.email);
+    window.open(url, '_blank', 'noopener');
+  };
+
+  // ── Scroll & dot nav ─────────────────────────────────────────
+  var dots         = document.querySelectorAll('.dot');
+  var sections     = document.querySelectorAll('section');
+  var headerEl     = document.querySelector('header');
+  var animatedCards = document.querySelectorAll(
+    '.program-card, .splits-card, .pricing-card, .dashboard-card, .review-card, .feedback-card'
+  );
+
+  function onScroll() {
+    headerEl.classList.toggle('scrolled', window.scrollY > 50);
+
+    sections.forEach(function(section) {
+      var rect = section.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 0.6 && rect.bottom > 0) {
+        dots.forEach(function(d) { d.classList.remove('active'); });
+        var activeDot = document.querySelector('a[href="#' + section.id + '"].dot');
+        if (activeDot) activeDot.classList.add('active');
+      }
+    });
+
+    animatedCards.forEach(function(card) {
+      if (card.getBoundingClientRect().top < window.innerHeight - 80) {
+        card.classList.add('visible');
+      }
+    });
+  }
+
+  window.addEventListener('scroll', onScroll);
+  window.addEventListener('load', onScroll);
+
+  // IntersectionObserver — catches cards visible on initial load without scrolling
+  var cardObserver = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        cardObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.05 });
+
+  animatedCards.forEach(function(card) { cardObserver.observe(card); });
+</script>
+
+</body>
+</html>
