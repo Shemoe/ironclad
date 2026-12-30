@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="frame-src https://ironclad-fitness-8b32c.firebaseapp.com https://accounts.google.com https://ironclad-fitness-8b32c.web.app https://*.firebaseapp.com https://recaptcha.net https://www.google.com;">
+<title>Admin | IronClad Fitness</title>
+<meta name="description" content="Staff login.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="assets/img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700&family=Teko:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/css/bootstrap.min.css?v=18b207d8">
+<link rel="stylesheet" href="assets/css/themify-icons.css?v=d5c3e313">
+<link rel="stylesheet" href="assets/css/style.css?v=72794c78">
+<link rel="stylesheet" href="assets/css/ironclad.css?v=b7199abe">
+<script src="https://www.google.com/recaptcha/enterprise.js?render=6Ldr6w8tAAAAACj_9EVKLituj_VW2ZTeKzrkI60P" async defer></script>
+</head>
+<body>
+<header>
+  <div class="header-area header-transparent">
+    <div class="main-header header-sticky">
+      <div class="container-fluid">
+        <div class="ic-header-row">
+          <a class="ic-brand" href="index.html"><img src="assets/img/logo.png" alt="" width="52" height="52"><span>IRONCLAD FITNESS</span></a>
+          <nav class="main-menu d-none d-lg-block" aria-label="Main menu">
+            <ul id="navigation">
+              <li><a href="index.html">Home</a></li>
+              <li><a href="about.html">About</a></li>
+              <li><a href="programs.html">Programs</a></li>
+              <li><a href="health.html">Health</a></li>
+              <li><a href="gallery.html">Gallery</a></li>
+              <li><a href="contact.html">Contact</a></li>
+            </ul>
+          </nav>
+          <div class="ic-actions d-none d-lg-flex" id="header-actions"></div>
+          <button class="ic-burger d-lg-none" id="hamburger-btn" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav" onclick="toggleMobileNav()">
+            <span></span><span></span><span></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav class="ic-mobile-nav" id="mobile-nav" aria-label="Mobile menu">
+  <div class="ic-mobile-top">
+    <span class="ic-brand"><img src="assets/img/logo.png" alt="" width="52" height="52"><span>IRONCLAD FITNESS</span></span>
+    <button class="ic-close" aria-label="Close menu" onclick="closeMobileNav()">&times;</button>
+  </div>
+  <a href="index.html">Home</a>
+  <a href="about.html">About</a>
+  <a href="programs.html">Programs</a>
+  <a href="health.html">Health</a>
+  <a href="gallery.html">Gallery</a>
+  <a href="contact.html">Contact</a>
+  <div id="mobile-nav-auth">
+    <button class="btn btn-outline" onclick="openAuthModal('login')">Login</button>
+    <button class="btn" onclick="openAuthModal('signup')">Join now</button>
+  </div>
+  <div id="mobile-nav-user" style="display:none;">
+    <span id="mobile-nav-user-name"></span>
+    <a class="btn" id="mobile-nav-link" href="index.html#checklist">My checklist</a>
+    <button class="btn btn-outline" onclick="window._auth.signOut(); closeMobileNav();">Logout</button>
+  </div>
+</nav>
+
+<main>
+<div class="slider-area2">
+  <div class="slider-height2 d-flex align-items-center">
+    <div class="container"><div class="hero-cap hero-cap2 text-center pt-70"><h1 class="h2-hero" style="color:#fff;font-size:clamp(38px,6vw,56px);font-weight:700;text-transform:uppercase;line-height:1;">Admin</h1></div></div>
+  </div>
+</div>
+<section class="ic-admin">
+  <div class="container">
+    <div id="dashboard-loading"><p>Loading dashboard…</p></div>
+    <div class="ic-gate" id="dashboard-gate" style="display:none;">
+      <h3>Admin access only</h3>
+      <p id="dashboard-gate-text">Log in with your admin account to view the dashboard.</p>
+      <button class="btn mt-3" onclick="openAuthModal('login')">Admin login</button>
+    </div>
+    <div id="dashboard-content" style="display:none;">
+      <div class="ic-warning ic-hidden" id="check-missing" role="status">
+        <p><b>No checklist is saved yet.</b> Clients who have paid see "Your checklist is on its way" instead of their workouts.</p>
+        <button class="ic-small-btn" id="check-missing-open" type="button">Open Checklists</button>
+      </div>
+      <div class="ic-tabs" role="tablist" aria-label="Dashboard sections">
+        <button role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true">Overview</button>
+        <button role="tab" id="tab-payments" aria-controls="panel-payments" aria-selected="false">Payments <span class="ic-count ic-hidden" id="pay-count"></span></button>
+        <button role="tab" id="tab-meals" aria-controls="panel-meals" aria-selected="false">Meal plans</button>
+        <button role="tab" id="tab-checks" aria-controls="panel-checks" aria-selected="false">Checklists</button>
+      </div>
+
+      <div role="tabpanel" id="panel-overview" aria-labelledby="tab-overview">
+      <div class="ic-admin-bar">
+        <button class="notif-btn notif-off" id="notif-toggle-btn" onclick="window.requestNotificationPermission()">🔕 Enable Notifications</button>
+        <p id="dashboard-updated"></p>
+      </div>
+      <div class="ic-stats">
+          <div class="ic-stat"><h3>Active clients</h3><div class="dashboard-stat" id="stat-active-clients">—</div><p>Clients enrolled and training.</p><a href="#" onclick="showClientList(event)">View clients</a></div>
+          <div class="ic-stat"><h3>Completed today</h3><div class="dashboard-stat" id="stat-completed-today">—</div><p>Sessions marked complete today.</p><a href="#" onclick="showCompletedList(event)">Check progress</a></div>
+          <div class="ic-stat"><h3>Missed today</h3><div class="dashboard-stat" id="stat-missed-today">—</div><p>Clients who missed a session today.</p><a href="#" onclick="showMissedList(event)">Review missed</a></div>
+          <div class="ic-stat"><h3>Reviews</h3><div class="dashboard-stat" id="stat-feedback-today">—</div><p>Total reviews submitted by clients.</p><a href="#" onclick="showFeedbackList(event)">View reviews</a></div>
+      </div>
+      <div id="dashboard-detail"></div>
+      </div>
+
+      <div role="tabpanel" id="panel-payments" aria-labelledby="tab-payments" class="ic-hidden">
+        <h2>Payments</h2>
+        <p>Lynk doesn't report payments to this site. Look for each one in your Lynk app, then confirm it here. Each confirmed payment covers one month, then the client can renew.</p>
+        <details class="give-access" id="give-access">
+          <summary class="ic-small-btn">Give access</summary>
+          <form id="give-form">
+            <p>For clients who paid another way, or who train for free. It opens right away and has no end date, so press End access when it's over.</p>
+            <div class="give-fields">
+              <div><label for="give-who">Client</label><select class="ic-field" id="give-who" required></select></div>
+              <div><label for="give-plan">Plan</label><select class="ic-field" id="give-plan">
+                <option value="workout">Workout Plan</option><option value="meal">Meal Plan</option><option value="bundle">Full Bundle</option>
+              </select></div>
+              <button class="btn" id="give-save">Give access</button>
+            </div>
+          </form>
+          <p id="give-status" role="status"></p>
+        </details>
+        <div class="ic-filters" role="group" aria-label="Show">
+          <button data-filter="submitted" aria-pressed="true">To check</button>
+          <button data-filter="confirmed" aria-pressed="false">Confirmed</button>
+          <button data-filter="all" aria-pressed="false">All history</button>
+        </div>
+        <p class="auth-msg error" id="pay-error" role="alert"></p>
+        <div id="pay-list"><p>Loading payments…</p></div>
+      </div>
+
+      <div role="tabpanel" id="panel-meals" aria-labelledby="tab-meals" class="ic-hidden">
+        <h2>Meal plans</h2>
+        <div class="edit-who">
+          <label for="meal-who">Meal plan for</label>
+          <select class="ic-field" id="meal-who"></select>
+          <button class="ic-small-btn ic-hidden" id="meal-reset" type="button">Use the general one</button>
+        </div>
+        <p id="meal-note" role="status"></p>
+        <div class="ic-filters" id="meal-days" role="group" aria-label="Day"></div>
+        <div id="meal-editor"><p>Loading…</p></div>
+        <div class="ic-savebar">
+          <button class="btn" id="meal-save" disabled>Save changes</button>
+          <button class="ic-small-btn" id="meal-discard" disabled>Discard changes</button>
+          <p id="meal-status" role="status"></p>
+        </div>
+      </div>
+
+      <div role="tabpanel" id="panel-checks" aria-labelledby="tab-checks" class="ic-hidden">
+        <h2>Checklists</h2>
+        <div class="edit-who">
+          <label for="check-who">Checklist for</label>
+          <select class="ic-field" id="check-who"></select>
+          <button class="ic-small-btn ic-hidden" id="check-reset" type="button">Use the general one</button>
+        </div>
+        <p id="check-note" role="status"></p>
+        <div class="ic-filters" id="check-days" role="group" aria-label="Day"></div>
+        <div id="check-editor"><p>Loading…</p></div>
+        <div class="ic-savebar">
+          <button class="btn" id="check-save" disabled>Save changes</button>
+          <button class="ic-small-btn" id="check-discard" disabled>Discard changes</button>
+          <p id="check-status" role="status"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="footer-area section-bg bg-footer">
+    <div class="container">
+      <div class="footer-top footer-padding">
+        <div class="row justify-content-between">
+          <div class="col-lg-4 col-md-12">
+            <div class="single-footer-caption mb-50">
+              <a class="ic-brand" href="index.html"><img src="assets/img/logo.png" alt="" width="52" height="52"><span>IRONCLAD FITNESS</span></a>
+              <div class="footer-pera"><p>Online fitness coaching with Nicholas Williams, certified personal trainer, based in Jamaica.</p></div>
+            </div>
+          </div>
+          <div class="col-lg-2 col-md-4 col-6">
+            <div class="single-footer-caption mb-50"><div class="footer-tittle">
+              <h4>Explore</h4>
+              <ul>
+                <li><a href="about.html">About</a></li>
+                <li><a href="gallery.html">Gallery</a></li>
+                <li><a href="contact.html">Contact</a></li>
+              </ul>
+            </div></div>
+          </div>
+          <div class="col-lg-2 col-md-4 col-6">
+            <div class="single-footer-caption mb-50"><div class="footer-tittle">
+              <h4>Training</h4>
+              <ul>
+                <li><a href="programs.html">Programs</a></li>
+                <li><a href="programs.html#pricing">Pricing</a></li>
+                <li><a href="health.html">Meal plans</a></li>
+              </ul>
+            </div></div>
+          </div>
+          <div class="col-lg-2 col-md-4 col-6">
+            <div class="single-footer-caption mb-50"><div class="footer-tittle">
+              <h4>Clients</h4>
+              <ul>
+                <li><a href="index.html#checklist">Weekly checklist</a></li>
+                <li><button onclick="openAuthModal('login')">Client login</button></li>
+                <li><a href="privacy.html">Privacy policy</a></li>
+              </ul>
+            </div></div>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div class="footer-copy-right text-center">
+          <p>&copy; 2026 IronClad Fitness | Nicholas Williams. This template is made with <i class="ti-heart" aria-label="love"></i> by <a href="https://colorlib.com" target="_blank" rel="noopener">Colorlib</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<div id="back-top"><a href="#" aria-label="Back to top"><i class="ti-arrow-up"></i></a></div>
+
+<script src="assets/js/site.js?v=40ff2683"></script>
+<script type="module" src="assets/js/app.js?v=90fbdd92"></script>
+<script type="module" src="assets/js/admin.js?v=88fa782d"></script>
+</body>
+</html>

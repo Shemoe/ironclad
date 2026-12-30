@@ -67,3 +67,14 @@ node_modules/
 
 # dataconnect generated files
 .dataconnect
+
+# Never put these on GitHub: they hold the exercises clients pay for
+/checklist-starter.json
+/index.html
+
+# Only needed on this computer
+/.agents/
+/images/
+
+# Old auto-upload. It would try to change the live site on every push to main
+/.github/workflows/

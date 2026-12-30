@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="frame-src https://ironclad-fitness-8b32c.firebaseapp.com https://accounts.google.com https://ironclad-fitness-8b32c.web.app https://*.firebaseapp.com https://recaptcha.net https://www.google.com;">
+<title>Health and meal plans | IronClad Fitness</title>
+<meta name="description" content="A 7-day meal plan with breakfast, lunch, dinner, snacks and substitutions for every day.">
+<link rel="icon" type="image/png" href="assets/img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700&family=Teko:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/css/bootstrap.min.css?v=18b207d8">
+<link rel="stylesheet" href="assets/css/themify-icons.css?v=d5c3e313">
+<link rel="stylesheet" href="assets/css/style.css?v=72794c78">
+<link rel="stylesheet" href="assets/css/ironclad.css?v=b7199abe">
+<script src="https://www.google.com/recaptcha/enterprise.js?render=6Ldr6w8tAAAAACj_9EVKLituj_VW2ZTeKzrkI60P" async defer></script>
+</head>
+<body>
+<header>
+  <div class="header-area header-transparent">
+    <div class="main-header header-sticky">
+      <div class="container-fluid">
+        <div class="ic-header-row">
+          <a class="ic-brand" href="index.html"><img src="assets/img/logo.png" alt="" width="52" height="52"><span>IRONCLAD FITNESS</span></a>
+          <nav class="main-menu d-none d-lg-block" aria-label="Main menu">
+            <ul id="navigation">
+              <li><a href="index.html">Home</a></li>
+              <li><a href="about.html">About</a></li>
+              <li><a href="programs.html">Programs</a></li>
+              <li><a href="health.html" aria-current="page">Health</a></li>
+              <li><a href="gallery.html">Gallery</a></li>
+              <li><a href="contact.html">Contact</a></li>
+            </ul>
+          </nav>
+          <div class="ic-actions d-none d-lg-flex" id="header-actions"></div>
+          <button class="ic-burger d-lg-none" id="hamburger-btn" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav" onclick="toggleMobileNav()">
+            <span></span><span></span><span></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav class="ic-mobile-nav" id="mobile-nav" aria-label="Mobile menu">
+  <div class="ic-mobile-top">
+    <span class="ic-brand"><img src="assets/img/logo.png" alt="" width="52" height="52"><span>IRONCLAD FITNESS</span></span>
+    <button class="ic-close" aria-label="Close menu" onclick="closeMobileNav()">&times;</button>
+  </div>
+  <a href="index.html">Home</a>
+  <a href="about.html">About</a>
+  <a href="programs.html">Programs</a>
+  <a href="health.html" aria-current="page">Health</a>
+  <a href="gallery.html">Gallery</a>
+  <a href="contact.html">Contact</a>
+  <div id="mobile-nav-auth">
+    <button class="btn btn-outline" onclick="openAuthModal('login')">Login</button>
+    <button class="btn" onclick="openAuthModal('signup')">Join now</button>
+  </div>
+  <div id="mobile-nav-user" style="display:none;">
+    <span id="mobile-nav-user-name"></span>
+    <a class="btn" id="mobile-nav-link" href="index.html#checklist">My checklist</a>
+    <button class="btn btn-outline" onclick="window._auth.signOut(); closeMobileNav();">Logout</button>
+  </div>
+</nav>
+
+<main>
+<div class="slider-area2">
+  <div class="slider-height2 d-flex align-items-center">
+    <div class="container"><div class="hero-cap hero-cap2 text-center pt-70"><h1 class="h2-hero" style="color:#fff;font-size:clamp(38px,6vw,56px);font-weight:700;text-transform:uppercase;line-height:1;">Health</h1></div></div>
+  </div>
+</div>
+<section class="section-padding30">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-8">
+        <div class="section-tittle mb-40"><span>7-day meal plan</span><h2>What to eat this week</h2>
+          <p class="ic-own-plan ic-hidden" id="own-meal-note" role="status">This is your own plan, written for you by Nicholas.</p></div>
+        <details class="meal-day" data-day="0">
+          <summary>Sunday</summary>
+          <div class="meal-body">
+            <dl>
+              <div><dt>Breakfast</dt><dd>Eggs sunny-side up and avocado toast with fresh fruit</dd></div>
+              <div><dt>Snack</dt><dd>Protein balls with almond butter and an orange</dd></div>
+              <div><dt>Lunch</dt><dd>Pork tenderloin slices with roasted garlic potatoes, green beans, and carrots</dd></div>
+              <div><dt>Snack</dt><dd>Protein shake and strawberries</dd></div>
+              <div><dt>Dinner</dt><dd>Turkey meatballs, marinara sauce, parmesan cheese over pasta, with sautéed kale</dd></div>
+            </dl>
+            <div class="meal-subs">
+              <h4>Substitutions</h4>
+              <ul>
+                <li>Protein swaps: chicken, tuna, turkey, lean beef</li>
+                <li>Carb swaps: rice, potatoes, oats, quinoa</li>
+                <li>Veg swaps: broccoli, spinach, green beans, asparagus</li>
+              </ul>
+            </div>
+          </div>
+        </details>
+        <details class="meal-day" data-day="1">
+          <summary>Monday</summary>
+          <div class="meal-body">
+            <dl>
+              <div><dt>Breakfast</dt><dd>Scrambled eggs with mushrooms, oatmeal, and a pear</dd></div>
+              <div><dt>Snack</dt><dd>Low-fat cottage cheese with blueberries</dd></div>
+              <div><dt>Lunch</dt><dd>Venison burger, white rice, and broccoli</dd></div>
+              <div><dt>Snack</dt><dd>Protein shake and a banana</dd></div>
+              <div><dt>Dinner</dt><dd>Salmon, quinoa, and asparagus</dd></div>
+            </dl>
+            <div class="meal-subs">
+              <h4>Substitutions</h4>
+              <ul>
+                <li>Salmon may be replaced with chicken breast or tuna</li>
+                <li>Quinoa may be replaced with rice or sweet potato</li>
+                <li>Oatmeal may be replaced with whole-grain toast</li>
+              </ul>
+            </div>
+          </div>
+        </details>
+        <details class="meal-day" data-day="2">
+          <summary>Tuesday</summary>
+          <div class="meal-body">
+            <dl>
+              <div><dt>Breakfast</dt><dd>Protein pancakes with light syrup, peanut butter, and raspberries</dd></div>
+              <div><dt>Snack</dt><dd>Hard-boiled eggs and an apple</dd></div>
+              <div><dt>Lunch</dt><dd>Sirloin steak, sweet potato, and spinach salad with vinaigrette</dd></div>
+              <div><dt>Snack</dt><dd>Protein shake and a peach</dd></div>
+              <div><dt>Dinner</dt><dd>Ground turkey and marinara sauce over pasta, with cauliflower</dd></div>
+            </dl>
+            <div class="meal-subs">
+              <h4>Substitutions</h4>
+              <ul>
+                <li>Steak may be replaced with chicken or turkey</li>
+                <li>Sweet potato may be replaced with rice or oats</li>
+                <li>Peanut butter may be replaced with almond butter</li>
+              </ul>
+            </div>
+          </div>
+        </details>
+        <details class="meal-day" data-day="3">
+          <summary>Wednesday</summary>
+          <div class="meal-body">
+            <dl>
+              <div><dt>Breakfast</dt><dd>Chicken sausage with egg, roasted potatoes, and an apple</dd></div>
+              <div><dt>Snack</dt><dd>Greek yogurt, strawberries, and almonds</dd></div>
+              <div><dt>Lunch</dt><dd>Turkey breast, basmati rice, and mushrooms</dd></div>
+              <div><dt>Snack</dt><dd>Protein shake and grapes</dd></div>
+              <div><dt>Dinner</dt><dd>Mackerel, brown rice, asparagus, and salad leaves with vinaigrette</dd></div>
+            </dl>
+            <div class="meal-subs">
+              <h4>Substitutions</h4>
+              <ul>
+                <li>Mackerel may be replaced with salmon or tuna</li>
+                <li>Basmati rice may be replaced with quinoa or potatoes</li>
+                <li>Yogurt may be replaced with cottage cheese</li>
+              </ul>
+            </div>
+          </div>
+        </details>
+        <details class="meal-day" data-day="4">
+          <summary>Thursday</summary>
+          <div class="meal-body">
+            <dl>
+              <div><dt>Breakfast</dt><dd>Ground turkey, egg, cheese, and salsa in a whole-grain tortilla</dd></div>
+              <div><dt>Lunch</dt><dd>Chicken breast, baked potato, sour cream, and broccoli</dd></div>
+              <div><dt>Snack</dt><dd>Protein shake and mixed berries</dd></div>
+              <div><dt>Dinner</dt><dd>Stir-fry with shrimp, egg, brown rice, bell peppers, peas, and carrots</dd></div>
+            </dl>
+            <div class="meal-subs">
+              <h4>Substitutions</h4>
+              <ul>
+                <li>Chicken may be replaced with turkey or lean beef</li>
+                <li>Brown rice may be replaced with quinoa or white rice</li>
+                <li>Shrimp may be replaced with fish or chicken</li>
+              </ul>
+            </div>
+          </div>
+        </details>
+        <details class="meal-day" data-day="5">
+          <summary>Friday</summary>
+          <div class="meal-body">
+            <dl>
+              <div><dt>Breakfast</dt><dd>Blueberries, strawberries, and Greek yogurt on overnight oats</dd></div>
+              <div><dt>Snack</dt><dd>Jerky and mixed nuts with an orange</dd></div>
+              <div><dt>Lunch</dt><dd>Tilapia fillets with lime juice, black and pinto beans, and seasonal veggies</dd></div>
+              <div><dt>Snack</dt><dd>Protein shake and watermelon</dd></div>
+              <div><dt>Dinner</dt><dd>Ground beef with corn, brown rice, green peas, and beans</dd></div>
+            </dl>
+            <div class="meal-subs">
+              <h4>Substitutions</h4>
+              <ul>
+                <li>Tilapia may be replaced with salmon or chicken</li>
+                <li>Brown rice may be replaced with potatoes or quinoa</li>
+                <li>Ground beef may be replaced with turkey</li>
+              </ul>
+            </div>
+          </div>
+        </details>
+        <details class="meal-day" data-day="6">
+          <summary>Saturday</summary>
+          <div class="meal-body">
+            <dl>
+              <div><dt>Breakfast</dt><dd>Ground turkey and egg with corn, bell peppers, cheese, and salsa</dd></div>
+              <div><dt>Snack</dt><dd>Can of tuna with crackers and an apple</dd></div>
+              <div><dt>Lunch</dt><dd>Fish fillet and potato wedges with steamed broccoli and cauliflower</dd></div>
+              <div><dt>Snack</dt><dd>Protein shake and pear</dd></div>
+              <div><dt>Dinner</dt><dd>Diced beef with rice, black beans, and onions</dd></div>
+            </dl>
+            <div class="meal-subs">
+              <h4>Substitutions</h4>
+              <ul>
+                <li>Fish may be replaced with chicken or tuna</li>
+                <li>Potato wedges may be replaced with rice or sweet potato</li>
+                <li>Beef may be replaced with lean turkey</li>
+              </ul>
+            </div>
+          </div>
+        </details>
+      </div>
+      <div class="col-lg-4">
+        <aside class="ic-side">
+          <img src="assets/img/nick-wide-front.jpg" alt="Nicholas Williams smiling" width="555" height="366" loading="lazy">
+          <div class="ic-side-body ic-hidden" id="own-meal-side">
+            <h3>Questions about your plan?</h3>
+            <p>Tell Nicholas what is working, what is not, or what you can't eat.</p>
+            <a class="btn" href="contact.html">Ask Nicholas</a>
+          </div>
+          <div class="ic-side-body" id="general-meal-side">
+            <h3>Want your own plan?</h3>
+            <p>The Meal Plan includes a custom schedule, substitutions and nutrition guidance.</p>
+            <a class="btn" href="programs.html#pricing">Get started</a>
+            <a class="ic-text-link" href="https://www.healthline.com/nutrition/bodybuilding-meal-plan#benefits" target="_blank" rel="noopener noreferrer">Read more about bodybuilding meal plans</a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="footer-area section-bg bg-footer">
+    <div class="container">
+      <div class="footer-top footer-padding">
+        <div class="row justify-content-between">
+          <div class="col-lg-4 col-md-12">
+            <div class="single-footer-caption mb-50">
+              <a class="ic-brand" href="index.html"><img src="assets/img/logo.png" alt="" width="52" height="52"><span>IRONCLAD FITNESS</span></a>
+              <div class="footer-pera"><p>Online fitness coaching with Nicholas Williams, certified personal trainer, based in Jamaica.</p></div>
+            </div>
+          </div>
+          <div class="col-lg-2 col-md-4 col-6">
+            <div class="single-footer-caption mb-50"><div class="footer-tittle">
+              <h4>Explore</h4>
+              <ul>
+                <li><a href="about.html">About</a></li>
+                <li><a href="gallery.html">Gallery</a></li>
+                <li><a href="contact.html">Contact</a></li>
+              </ul>
+            </div></div>
+          </div>
+          <div class="col-lg-2 col-md-4 col-6">
+            <div class="single-footer-caption mb-50"><div class="footer-tittle">
+              <h4>Training</h4>
+              <ul>
+                <li><a href="programs.html">Programs</a></li>
+                <li><a href="programs.html#pricing">Pricing</a></li>
+                <li><a href="health.html">Meal plans</a></li>
+              </ul>
+            </div></div>
+          </div>
+          <div class="col-lg-2 col-md-4 col-6">
+            <div class="single-footer-caption mb-50"><div class="footer-tittle">
+              <h4>Clients</h4>
+              <ul>
+                <li><a href="index.html#checklist">Weekly checklist</a></li>
+                <li><button onclick="openAuthModal('login')">Client login</button></li>
+                <li><a href="privacy.html">Privacy policy</a></li>
+              </ul>
+            </div></div>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div class="footer-copy-right text-center">
+          <p>&copy; 2026 IronClad Fitness | Nicholas Williams. This template is made with <i class="ti-heart" aria-label="love"></i> by <a href="https://colorlib.com" target="_blank" rel="noopener">Colorlib</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<div id="back-top"><a href="#" aria-label="Back to top"><i class="ti-arrow-up"></i></a></div>
+
+<script src="assets/js/site.js?v=40ff2683"></script>
+<script type="module" src="assets/js/app.js?v=90fbdd92"></script>
+</body>
+</html>

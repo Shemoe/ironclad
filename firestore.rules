@@ -20,6 +20,24 @@ service cloud.firestore {
         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
 
+    // Is this part of a plan ('workout' or 'meal') paid for right now?
+    // Only admin can write /payments/{uid}, so clients can't unlock themselves.
+    // - marked paid by hand: no end date (plan, or basePlan once dates exist)
+    // - confirmed payments: paid until the date saved for that part
+    function covers(plan, part) {
+      return plan == part || plan == 'bundle';
+    }
+
+    function hasPaid(part) {
+      let p = get(/databases/$(database)/documents/payments/$(request.auth.uid)).data;
+      let ends = p.get('paidUntil', null);
+      return p.status == 'paid'
+        && (ends == null
+              ? covers(p.get('plan', null), part)
+              : (covers(p.get('basePlan', null), part)
+                  || (ends.get(part, null) is timestamp && ends[part] > request.time)));
+    }
+
     function onlyAllowedProfileFields() {
       let allowed = [
         'role', 'name', 'email', 'planType', 'bodyType', 'weight',
@@ -28,6 +46,47 @@ service cloud.firestore {
         'fcmToken', 'notifEnabled', 'tokenUpdatedAt'
       ].toSet();
       return request.resource.data.keys().toSet().hasOnly(allowed);
+    }
+
+    // Text up to max characters, or not there at all
+    function isText(field, max) {
+      let value = request.resource.data.get(field, '');
+      return value is string && value.size() <= max;
+    }
+
+    // A number, or empty
+    function isNumber(field) {
+      let value = request.resource.data.get(field, null);
+      return value == null || value is number;
+    }
+
+    function isUnchanged(field) {
+      return request.resource.data.get(field, null) == resource.data.get(field, null);
+    }
+
+    // Profile answers must be normal-sized text, so one account can't break
+    // the admin page. Older profiles keep odd values they already have.
+    function validProfile() {
+      return (isText('name', 100)            || isUnchanged('name'))
+        && (isText('planType', 100)          || isUnchanged('planType'))
+        && (isText('bodyType', 80)           || isUnchanged('bodyType'))
+        && (isText('weight', 10) || isNumber('weight') || isUnchanged('weight'))
+        && (isText('injuries', 300)          || isUnchanged('injuries'))
+        && (isText('healthProblems', 1000)   || isUnchanged('healthProblems'))
+        && (isText('lastTraining', 100)      || isUnchanged('lastTraining'))
+        && (isText('badExperience', 1000)    || isUnchanged('badExperience'))
+        && (isText('goals', 1000)            || isUnchanged('goals'))
+        && (isText('fcmToken', 4096) || request.resource.data.fcmToken == null)
+        && request.resource.data.get('notifEnabled', false) is bool
+        && request.resource.data.get('onboardingComplete', false) is bool;
+    }
+
+    // The email shown to admin must be the one the person logs in with
+    function ownEmail() {
+      let email = request.resource.data.get('email', '');
+      return email == ''
+        || email.lower() == request.auth.token.email.lower()
+        || isUnchanged('email');
     }
 
 
@@ -40,10 +99,14 @@ service cloud.firestore {
 
       allow create: if isOwner(uid)
                     && onlyAllowedProfileFields()
+                    && validProfile()
+                    && ownEmail()
                     && request.resource.data.role == 'client';
 
       allow update: if (isOwner(uid)
                         && onlyAllowedProfileFields()
+                        && validProfile()
+                        && ownEmail()
                         && request.resource.data.role == resource.data.role)
                     || isAdmin();
 
@@ -55,19 +118,34 @@ service cloud.firestore {
 
         allow read: if isOwner(uid) || isAdmin();
 
-        // Two write types allowed for owner OR admin writing their own history:
+        // Two write types for owner:
         // 1. Day-tracking (status buttons) — has status field
         // 2. Manual log entry (+ Log Entry form) — has exercise field
-        allow create: if (isOwner(uid) || isAdmin()) && (
-          ('status' in request.resource.data
-            && request.resource.data.status in ['completed', 'missed', 'in-progress'])
-          ||
-          ('exercise' in request.resource.data
-            && request.resource.data.exercise is string
-            && request.resource.data.exercise.size() > 0)
-        );
+        function validWorkoutPayload() {
+          let entry = request.resource.data;
+          return entry.keys().hasOnly([
+              'date', 'dayLabel', 'status', 'done', 'total',
+              'exercise', 'sets', 'reps', 'weight', 'notes', 'completedAt'
+            ])
+            && ('status' in entry || 'exercise' in entry)
+            && entry.get('status', 'missed') in ['completed', 'missed', 'in-progress']
+            && entry.get('exercise', 'x') != ''
+            && isText('exercise', 100)
+            && isText('date', 10)
+            && isText('dayLabel', 300)
+            && isText('notes', 300)
+            && isNumber('sets') && isNumber('reps') && isNumber('weight') && isNumber('total')
+            && entry.get('done', []) is list
+            && entry.get('done', []).size() <= 100;
+        }
 
-        allow update: if isOwner(uid) || isAdmin();
+        allow create: if (isOwner(uid) || isAdmin()) && validWorkoutPayload();
+
+        // Update: owner locked to same payload rules — can't freely overwrite
+        // fields like completedAt. Admin has full update access.
+        allow update: if isAdmin()
+                      || (isOwner(uid) && validWorkoutPayload());
+
         allow delete: if isAdmin();
       }
 
@@ -81,6 +159,8 @@ service cloud.firestore {
                       && request.resource.data.keys().hasOnly([
                            'sessionDate', 'rating', 'comment', 'submittedAt'
                          ])
+                      && isText('sessionDate', 40)
+                      && isText('comment', 2000)
                       && request.resource.data.rating is int
                       && request.resource.data.rating >= 1
                       && request.resource.data.rating <= 5;
@@ -102,19 +182,42 @@ service cloud.firestore {
 
     // ─────────────────────────────────────────────────────────────
     // /reviews/{reviewId}  — client review submissions
+    // reviewId == uid (app uses setDoc with user's uid as the key)
     // ─────────────────────────────────────────────────────────────
     match /reviews/{reviewId} {
 
-      // Public read — anyone can read all reviews.
-      // The code filters by status == 'approved' in the query.
-      // Firestore cannot filter on resource.data in collection queries
-      // for unauthenticated users, so we open read here and rely on
-      // the query-level filter in loadApprovedReviews().
-      allow read: if true;
+      // Logged-in people see approved reviews. Reviews still waiting
+      // are only for the person who wrote them and for admin.
+      allow read: if isAdmin()
+                  || isOwner(reviewId)
+                  || (isSignedIn() && resource.data.status == 'approved');
 
-      // Any signed-in client can write their own review.
-      // Approval happens exclusively via Firebase console (Admin SDK bypasses rules).
-      allow create, update, delete: if isSignedIn() && request.auth.uid == request.resource.data.uid;
+      // Clients can create/update only their own review doc.
+      // - reviewId must equal caller uid (enforced by key)
+      // - uid field must match caller (prevents spoofing)
+      // - status must be 'pending' (admin sets 'approved'/'rejected' via console)
+      // - field whitelist + rating/text validation
+      allow create, update: if isSignedIn()
+                            && request.auth.uid == reviewId
+                            && request.resource.data.uid == request.auth.uid
+                            && request.resource.data.status == 'pending'
+                            && request.resource.data.keys().hasOnly([
+                                 'name', 'text', 'rating', 'status',
+                                 'submittedAt', 'uid'
+                               ])
+                            && request.resource.data.rating is int
+                            && request.resource.data.rating >= 1
+                            && request.resource.data.rating <= 5
+                            && request.resource.data.text is string
+                            && request.resource.data.text.size() > 0
+                            && request.resource.data.text.size() <= 1500
+                            && isText('name', 100)
+                            && request.resource.data.submittedAt == request.time;
+
+      // Only admin can approve, reject, or delete.
+      // Kept separate from create/update because request.resource
+      // does not exist on delete operations.
+      allow delete: if isAdmin();
     }
 
 
@@ -124,16 +227,89 @@ service cloud.firestore {
     match /payments/{uid} {
       allow read: if isOwner(uid) || isAdmin();
       allow create, update, delete: if isAdmin();
+
+      // ── /payments/{uid}/stamps/{stampId} ────────────────────
+      // One-time payment stamps written client-side at checkout.
+      // Clients can create their own stamps only.
+      // - uid field must match the path segment and caller
+      // - status must start as 'initiated'
+      // - plan must be one of the known plan types
+      // - currency must be known and the date must be the real one,
+      //   because admin's payment history relies on both
+      // Admin can read, update (e.g. mark 'confirmed'), and delete.
+      match /stamps/{stampId} {
+        allow read: if isOwner(uid) || isAdmin();
+
+        allow create: if isOwner(uid)
+                      && request.resource.data.uid == request.auth.uid
+                      && request.resource.data.status == 'initiated'
+                      && request.resource.data.plan in ['workout', 'meal', 'bundle']
+                      && request.resource.data.currency in ['usd', 'jmd']
+                      && request.resource.data.createdAt == request.time
+                      && isText('stampId', 100)
+                      && request.resource.data.keys().hasOnly([
+                           'stampId', 'plan', 'currency', 'createdAt',
+                           'status', 'uid'
+                         ]);
+
+        // Client reports the payment as sent, with a Lynk name or
+        // transaction number. They can correct it until admin confirms.
+        // They can never set any status other than 'submitted'.
+        allow update: if isAdmin()
+                      || (isOwner(uid)
+                          && resource.data.status in ['initiated', 'submitted', 'not_received']
+                          && request.resource.data.status == 'submitted'
+                          && request.resource.data.diff(resource.data).affectedKeys()
+                               .hasOnly(['status', 'reference', 'submittedAt'])
+                          && request.resource.data.reference is string
+                          && request.resource.data.reference.size() >= 2
+                          && request.resource.data.reference.size() <= 60
+                          && request.resource.data.submittedAt == request.time);
+
+        allow delete: if isAdmin();
+      }
     }
 
 
     // ─────────────────────────────────────────────────────────────
-    // /workoutPlans/{planId}  — global program templates
+    // COLLECTION GROUP — stamps
+    // Lets admin list every client's payments (payment history)
+    // ─────────────────────────────────────────────────────────────
+    match /{path=**}/stamps/{stampId} {
+      allow read: if isAdmin();
+    }
+
+
+    // ─────────────────────────────────────────────────────────────
+    // /siteContent/{docId}  — public page content edited by admin
+    // mealPlan: the 7-day plan on the Health page
+    // ─────────────────────────────────────────────────────────────
+    match /siteContent/{docId} {
+      allow read:  if true;
+      allow write: if isAdmin();
+    }
+
+
+    // ─────────────────────────────────────────────────────────────
+    // /workoutPlans/{planId}  — weekly checklists, only for paid clients
+    // everyone: the general checklist   {uid}: one client's own checklist
     // ─────────────────────────────────────────────────────────────
     match /workoutPlans/{planId} {
-      allow read:             if isSignedIn();
-      allow create, update,
-            delete:           if isAdmin();
+      allow get: if isAdmin()
+                 || (isSignedIn()
+                     && (planId == 'everyone' || planId == request.auth.uid)
+                     && hasPaid('workout'));
+      allow list, write: if isAdmin();
+    }
+
+
+    // ─────────────────────────────────────────────────────────────
+    // /mealPlans/{uid}  — one client's own meal plan, only while paid
+    // (the general plan everyone sees is siteContent/mealPlan)
+    // ─────────────────────────────────────────────────────────────
+    match /mealPlans/{uid} {
+      allow get: if isAdmin() || (isOwner(uid) && hasPaid('meal'));
+      allow list, write: if isAdmin();
     }
 
 

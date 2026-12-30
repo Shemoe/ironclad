@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="frame-src https://ironclad-fitness-8b32c.firebaseapp.com https://accounts.google.com https://ironclad-fitness-8b32c.web.app https://*.firebaseapp.com https://recaptcha.net https://www.google.com;">
+<title>Contact | IronClad Fitness</title>
+<meta name="description" content="Get in touch with IronClad Fitness.">
+<link rel="icon" type="image/png" href="assets/img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700&family=Teko:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/css/bootstrap.min.css?v=18b207d8">
+<link rel="stylesheet" href="assets/css/themify-icons.css?v=d5c3e313">
+<link rel="stylesheet" href="assets/css/style.css?v=72794c78">
+<link rel="stylesheet" href="assets/css/ironclad.css?v=b7199abe">
+<script src="https://www.google.com/recaptcha/enterprise.js?render=6Ldr6w8tAAAAACj_9EVKLituj_VW2ZTeKzrkI60P" async defer></script>
+</head>
+<body>
+<header>
+  <div class="header-area header-transparent">
+    <div class="main-header header-sticky">
+      <div class="container-fluid">
+        <div class="ic-header-row">
+          <a class="ic-brand" href="index.html"><img src="assets/img/logo.png" alt="" width="52" height="52"><span>IRONCLAD FITNESS</span></a>
+          <nav class="main-menu d-none d-lg-block" aria-label="Main menu">
+            <ul id="navigation">
+              <li><a href="index.html">Home</a></li>
+              <li><a href="about.html">About</a></li>
+              <li><a href="programs.html">Programs</a></li>
+              <li><a href="health.html">Health</a></li>
+              <li><a href="gallery.html">Gallery</a></li>
+              <li><a href="contact.html" aria-current="page">Contact</a></li>
+            </ul>
+          </nav>
+          <div class="ic-actions d-none d-lg-flex" id="header-actions"></div>
+          <button class="ic-burger d-lg-none" id="hamburger-btn" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav" onclick="toggleMobileNav()">
+            <span></span><span></span><span></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav class="ic-mobile-nav" id="mobile-nav" aria-label="Mobile menu">
+  <div class="ic-mobile-top">
+    <span class="ic-brand"><img src="assets/img/logo.png" alt="" width="52" height="52"><span>IRONCLAD FITNESS</span></span>
+    <button class="ic-close" aria-label="Close menu" onclick="closeMobileNav()">&times;</button>
+  </div>
+  <a href="index.html">Home</a>
+  <a href="about.html">About</a>
+  <a href="programs.html">Programs</a>
+  <a href="health.html">Health</a>
+  <a href="gallery.html">Gallery</a>
+  <a href="contact.html" aria-current="page">Contact</a>
+  <div id="mobile-nav-auth">
+    <button class="btn btn-outline" onclick="openAuthModal('login')">Login</button>
+    <button class="btn" onclick="openAuthModal('signup')">Join now</button>
+  </div>
+  <div id="mobile-nav-user" style="display:none;">
+    <span id="mobile-nav-user-name"></span>
+    <a class="btn" id="mobile-nav-link" href="index.html#checklist">My checklist</a>
+    <button class="btn btn-outline" onclick="window._auth.signOut(); closeMobileNav();">Logout</button>
+  </div>
+</nav>
+
+<main>
+<div class="slider-area2">
+  <div class="slider-height2 d-flex align-items-center">
+    <div class="container"><div class="hero-cap hero-cap2 text-center pt-70"><h1 class="h2-hero" style="color:#fff;font-size:clamp(38px,6vw,56px);font-weight:700;text-transform:uppercase;line-height:1;">Contact us</h1></div></div>
+  </div>
+</div>
+<section class="contact-section">
+  <div class="container">
+    <div class="row">
+      <div class="col-12"><h2 class="contact-title" style="font-size:36px;">Get in touch</h2></div>
+      <div class="col-lg-8">
+        <form class="form-contact contact_form" data-contact>
+          <div class="row">
+            <div class="col-12"><div class="form-group"><label for="message">Message</label><textarea class="form-control" name="message" id="message" rows="7" required></textarea></div></div>
+            <div class="col-sm-6"><div class="form-group"><label for="name">Your name</label><input class="form-control" name="name" id="name" type="text" autocomplete="name" required></div></div>
+            <div class="col-sm-6"><div class="form-group"><label for="email">Email</label><input class="form-control" name="email" id="email" type="email" autocomplete="email" required></div></div>
+            <div class="col-12"><div class="form-group"><label for="subject">Subject</label><input class="form-control" name="subject" id="subject" type="text"></div></div>
+          </div>
+          <button type="submit" class="btn">Send message</button>
+          <p class="ic-form-note" role="status">This opens your email app with the message filled in.</p>
+        </form>
+      </div>
+      <div class="col-lg-3 offset-lg-1 mt-5 mt-lg-4">
+        <div class="media contact-info"><span class="contact-info__icon"><i class="ti-home"></i></span><div class="media-body"><h3>Jamaica</h3><p>Coaching is online</p></div></div>
+        <div class="media contact-info"><span class="contact-info__icon"><i class="ti-email"></i></span><div class="media-body"><h3><a href="mailto:collashan@gmail.com">collashan@gmail.com</a></h3><p>Send us your question anytime</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="footer-area section-bg bg-footer">
+    <div class="container">
+      <div class="footer-top footer-padding">
+        <div class="row justify-content-between">
+          <div class="col-lg-4 col-md-12">
+            <div class="single-footer-caption mb-50">
+              <a class="ic-brand" href="index.html"><img src="assets/img/logo.png" alt="" width="52" height="52"><span>IRONCLAD FITNESS</span></a>
+              <div class="footer-pera"><p>Online fitness coaching with Nicholas Williams, certified personal trainer, based in Jamaica.</p></div>
+            </div>
+          </div>
+          <div class="col-lg-2 col-md-4 col-6">
+            <div class="single-footer-caption mb-50"><div class="footer-tittle">
+              <h4>Explore</h4>
+              <ul>
+                <li><a href="about.html">About</a></li>
+                <li><a href="gallery.html">Gallery</a></li>
+                <li><a href="contact.html">Contact</a></li>
+              </ul>
+            </div></div>
+          </div>
+          <div class="col-lg-2 col-md-4 col-6">
+            <div class="single-footer-caption mb-50"><div class="footer-tittle">
+              <h4>Training</h4>
+              <ul>
+                <li><a href="programs.html">Programs</a></li>
+                <li><a href="programs.html#pricing">Pricing</a></li>
+                <li><a href="health.html">Meal plans</a></li>
+              </ul>
+            </div></div>
+          </div>
+          <div class="col-lg-2 col-md-4 col-6">
+            <div class="single-footer-caption mb-50"><div class="footer-tittle">
+              <h4>Clients</h4>
+              <ul>
+                <li><a href="index.html#checklist">Weekly checklist</a></li>
+                <li><button onclick="openAuthModal('login')">Client login</button></li>
+                <li><a href="privacy.html">Privacy policy</a></li>
+              </ul>
+            </div></div>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div class="footer-copy-right text-center">
+          <p>&copy; 2026 IronClad Fitness | Nicholas Williams. This template is made with <i class="ti-heart" aria-label="love"></i> by <a href="https://colorlib.com" target="_blank" rel="noopener">Colorlib</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<div id="back-top"><a href="#" aria-label="Back to top"><i class="ti-arrow-up"></i></a></div>
+
+<script src="assets/js/site.js?v=40ff2683"></script>
+<script type="module" src="assets/js/app.js?v=90fbdd92"></script>
+</body>
+</html>
